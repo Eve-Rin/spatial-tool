@@ -15,6 +15,7 @@
   --num:"Nunito Embed","Nunito",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);background-color:var(--sky);
   background-image:radial-gradient(circle at 12px 12px,#d6e9f6 3px,transparent 3.5px);background-size:24px 24px;
@@ -414,7 +415,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-0.6';
+const TOOL_VERSION='spatial-0.6.1';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
