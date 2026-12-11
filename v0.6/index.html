@@ -45,7 +45,22 @@ header small{color:var(--muted);font-size:14px}
 .sumwrap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .sumwrap th{position:sticky;top:0;z-index:1}
 #sumTable tr.avg td{background:var(--yellow-soft);font-weight:700}
+#sumTable tr.dup td{background:var(--red-soft)}
 .gloss{border-top:0;padding:0}.gloss summary{font-size:16px}.gloss li{margin:4px 0;font-size:15px}
+.classtag{display:inline-block;font-size:20px;font-weight:800;padding:4px 16px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark);margin:4px 0 8px}
+.seatlbl{font-size:22px;font-weight:800}
+#seat{font-family:var(--num),sans-serif;font-size:32px;font-weight:800;width:110px;text-align:center}
+#seatNext,#seatYes{font-size:22px;min-height:60px;padding:12px 34px}
+.seatask{font-size:28px;font-weight:800;margin:6px 0 12px}
+.donesync{font-size:20px;font-weight:800;color:var(--blue-dark)}
+#lkTable input{width:min(360px,60vw);font-size:13px;min-height:36px;padding:4px 8px}
+#lkTable button{min-height:36px;font-size:14px;padding:4px 12px;margin:2px}
+#lkTable select{min-height:36px;padding:4px 8px}
+#qrBox{position:fixed;inset:0;background:rgba(34,50,74,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+.qrin{background:#fff;border-radius:24px;padding:22px 28px;text-align:center;max-width:94vw;max-height:96vh;overflow:auto}
+.qrt{font-size:30px;font-weight:800;margin:0 0 8px}
+#qrImg svg{width:min(62vh,80vw);height:auto;display:block;margin:0 auto}
+#qrUrl{word-break:break-all;max-width:560px;margin:8px auto}
 @media print{
   body{background:#fff;font-size:13px}
   header,section:not(#guide),.noprint{display:none!important}
@@ -136,6 +151,8 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 .opt.rot canvas:active,.stim3d.rot canvas:active{cursor:grabbing}
 .optsvg{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#f7fbfe;border-radius:14px}
 .optsvg svg{width:92%;height:92%}
+.optsvg.txt{aspect-ratio:auto;min-height:96px;padding:14px 10px;text-align:center;font-size:21px;font-weight:800;line-height:1.45}
+@media (max-width:520px){.optsvg.txt{font-size:18px;min-height:80px}}
 .opt .pick{width:100%;margin:10px 0 0;min-height:56px;font:800 26px/1 var(--num),sans-serif;background:var(--cs);color:var(--ink);
   border:2px solid var(--c);box-shadow:0 4px 0 var(--c)}
 .opt .pick:active:not(:disabled){box-shadow:0 0 0 var(--c)}
@@ -177,7 +194,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
       <option value="ortho">三視圖積木</option>
       <option value="net">幾何展開圖</option>
     </select></label><br>
-    <label>班級代碼 <input id="cfgCls" maxlength="20" placeholder="例如 601"></label>
+    <label>班級代碼 <input id="cfgCls" maxlength="20" placeholder="例如 601 或 六甲"></label>
     <label>施測階段 <select id="cfgPhase">
       <option value="pre">前測（兩組相同）</option>
       <option value="learn">學習活動（A/B 不同）</option>
@@ -221,6 +238,18 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
     <button id="syncAll" type="button" class="ghost">補傳本機所有資料</button>
     <button id="syncLoad" type="button" class="ghost">從試算表載入資料</button>
     <p id="syncStat" class="modeline"></p>
+  </details>
+
+  <details open>
+    <summary>線上施測連結（前測、後測）</summary>
+    <p class="small">每個班、每個階段各產生一個連結。學生打開連結、輸入座號就能作答，不需要設定裝置，答案會自動上傳到試算表。連結使用面板上方目前選擇的題型模組。</p>
+    <p id="linkWarn" class="warn" hidden>目前是直接打開檔案，產生的連結學生無法使用。請用 GitHub 網址打開工具，再產生連結。</p>
+    <label>階段 <select id="lkPhase"><option value="pre">前測</option><option value="post">後測</option></select></label>
+    <label>班級 <input id="lkClasses" placeholder="例如 六甲, 六乙, 六丙" style="width:min(320px,100%)"></label>
+    <button id="lkMake" type="button">產生連結</button>
+    <p id="lkStat" class="modeline"></p>
+    <div class="scroll"><table id="lkTable"></table></div>
+    <p class="small">前測連結會自動讓各班輪流使用甲卷、乙卷，也可以手動調整。後測連結會自動使用和前測不同的那一份卷；若「前測卷別」顯示「請選擇」，代表查不到該班的前測資料，請先按上方「從試算表載入資料」，或手動選擇。</p>
   </details>
 
   <details open>
@@ -380,6 +409,17 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
     <button id="resumeBtn" type="button">繼續作答</button>
     <button id="abandonBtn" type="button" class="ghost">放棄這次，重新開始</button>
   </div>
+  <p id="wClass" class="classtag" hidden></p>
+  <div id="linkBox" hidden>
+    <label class="seatlbl">你的座號 <input id="seat" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"></label>
+    <button id="seatNext" type="button">下一步</button>
+    <p class="small">只要輸入座號的數字，不用寫名字。</p>
+  </div>
+  <div id="linkConfirm" class="note" hidden>
+    <p id="seatAsk" class="seatask"></p>
+    <button id="seatYes" type="button">對，開始練習題</button>
+    <button id="seatNo" type="button" class="ghost">不對，重新輸入</button>
+  </div>
   <div id="startBox">
     <label>你的代號 <input id="pid" autocomplete="off" maxlength="40" placeholder="例如 601-07"></label>
     <button id="startBtn" type="button">開始練習題</button>
@@ -409,9 +449,22 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
     <g transform="translate(57,12)"><path d="M0 22 L38 0 L76 22 L38 44 Z" fill="#f59a9d"/><path d="M0 22 L38 44 L38 88 L0 66 Z" fill="#e5484d"/><path d="M76 22 L38 44 L38 88 L76 66 Z" fill="#b8343a"/></g>
   </g></svg>
   <p class="big">完成了！</p>
-  <p>請把裝置交還給老師。</p>
+  <p id="doneMsg">請把裝置交還給老師。</p>
+  <p id="doneSync" class="donesync" hidden></p>
   <button id="nextStudent" type="button" class="ghost">下一位同學</button>
 </section>
+
+<section id="linkBad" hidden>
+  <h2>這個連結無法使用</h2>
+  <p>連結可能不完整（複製時少了一部分）。請向老師再要一次連結。</p>
+</section>
+
+<div id="qrBox" hidden><div class="qrin">
+  <p id="qrTitle" class="qrt"></p>
+  <div id="qrImg"></div>
+  <p id="qrUrl" class="small"></p>
+  <button id="qrClose" type="button">關閉</button>
+</div></div>
 
 <section id="glFail" hidden>
   <h2>這台裝置無法顯示 3D 積木</h2>
@@ -431,9 +484,2309 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 
 </script>
 <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-0.6.3';
+const TOOL_VERSION='spatial-0.7.3';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -614,6 +2967,8 @@ function nCheckItem(it){
     if(!nNetValid(it.net))return{ok:false,why:'題目展開圖無效'};
     ok=it.options.map(o=>nSolidKey(o.solid)===target);}
   else if(it.type==='pick')ok=it.options.map(o=>nNetValid(o.net)&&nNetMatches(o.net,it.solid));
+  else if(it.type==='know'){const key=nKnowKey(it.fact||{});if(!key)return{ok:false,why:'無法判斷正確答案'};
+    if(new Set(it.options.map(o=>o.text)).size!==4)return{ok:false,why:'選項文字重複'};ok=it.options.map(o=>o.text===key);}
   else if(it.type==='area'){const v=nAreaValue(it);if(new Set(it.options.map(o=>o.value)).size!==4)return{ok:false,why:'選項數值重複'};
     ok=it.options.map(o=>o.value===v);}
   const n=ok.filter(Boolean).length;
@@ -621,6 +2976,20 @@ function nCheckItem(it){
   if(ok.indexOf(true)+1!==it.answer)return{ok:false,why:'答案位置不符'};
   return{ok:true};
 }
+// 概念題：依形體性質推出正確答案（柱體有 2 個底面，錐體有 1 個底面…）
+const N_BASE_SHAPE={3:'三角形',4:'四邊形',5:'五邊形',6:'六邊形'};
+function nKnowKey(f){const s=f.solid||{},n=s.n,pr=s.family==='prism',py=s.family==='pyramid';
+  switch(f.q){
+    case'name':return s.family?N_SOLID_NAME(s):null;
+    case'bases':return pr||s.family==='cylinder'?'2 個':py||s.family==='cone'?'1 個':null;
+    case'sides':return pr||py?n+' 個':null;
+    case'faces':return pr?(n+2)+' 個':py?(n+1)+' 個':null;
+    case'sideShape':return pr?'長方形':py?'三角形':null;
+    case'sideUnroll':return s.family==='cylinder'?'長方形':s.family==='cone'?'扇形':null;
+    case'netParts':return pr?`2 個${N_BASE_SHAPE[n]}、${n} 個長方形`:py?`1 個${N_BASE_SHAPE[n]}、${n} 個三角形`:null;
+    case'prismBases':return'形狀和大小都相同';
+    case'prismVsPyramid':return'柱體有兩個底面，錐體有一個底面';}
+  return null;}
 // 表面積題：由題目參數重新計算正確答案
 function nAreaValue(it){const[a,b,c]=it.dims||[0,0,0];
   if(it.kind==='cuboid')return 2*(a*b+b*c+c*a);
@@ -628,6 +2997,7 @@ function nAreaValue(it){const[a,b,c]=it.dims||[0,0,0];
   if(it.kind==='glue')return 2*(a*b+b*c+c*a); // 黏合後的整體尺寸
   if(it.kind==='cut')return 6*it.side*it.side+2*it.side*it.side;
   if(it.kind==='open')return a*b+2*(a*c+b*c);
+  if(it.kind==='cube')return 6*it.side*it.side;
   return NaN;}
 // 幾何：產生 SVG 用的多邊形、圓、扇形（單位長，y 向下）
 function nRegPoly(p,q,n,away){ // 以 p-q 為一邊、位於 away 點的另一側的正 n 邊形
@@ -681,17 +3051,18 @@ function nGeom(d){
 // 題庫：三視圖測驗複本（甲 F1、乙 F2 各 16 題）與展開圖模組（練習、學習活動 8 題、甲乙卷各 16 題）。
 // 皆由固定種子產生並驗證後寫入；正式施測期間請勿修改，以確保每位學生拿到相同試卷。
 const TEST_FORMS={"F1":[{"id":"F1-01","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1]],"front":[[0,0],[1,0],[2,0],[0,1]],"right":[[0,0],[1,0],[0,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1],[0,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1],[1,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[0,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1]],"correct":true}]},{"id":"F1-02","cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[1,1]],"front":[[0,0],[1,0],[0,1],[0,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,1,1],[0,1,2]],"correct":false,"diff":["top","right"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["front"]}]},{"id":"F1-03","cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]],"views":{"top":[[0,0],[1,0],[0,1]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[0,1]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,0,1],[0,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,0,1]],"correct":false,"diff":["front"]}]},{"id":"F1-04","cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[1,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[1,1]],"front":[[0,0],[1,0],[2,0],[1,1]],"right":[[0,0],[1,0],[0,1]]},"answer":3,"hiddenExcluded":1,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[0,0,1],[1,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,1,0],[1,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[1,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[1,0,1],[1,1,1]],"correct":false,"diff":["right"]}]},{"id":"F1-05","cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1]],"views":{"top":[[0,0],[1,0],[0,1],[0,2]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[2,0],[0,1]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1],[0,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[1,2,0],[0,0,1],[1,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[0,0,1]],"correct":false,"diff":["front"]}]},{"id":"F1-06","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1]],"views":{"top":[[0,0],[1,0],[0,1],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[0,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,1,1],[1,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1]],"correct":false,"diff":["top"]}]},{"id":"F1-07","cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1],[0,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":1,"hiddenExcluded":1,"options":[{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,1,1],[0,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[0,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["top"]}]},{"id":"F1-08","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[2,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1],[2,1]],"front":[[0,0],[1,0],[2,0],[2,1]],"right":[[0,0],[1,0],[0,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[2,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[0,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[2,0,1],[2,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[2,0,1]],"correct":true}]},{"id":"F1-09","cubes":[[0,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[0,0,2]],"views":{"top":[[0,0],[0,1],[1,1],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[0,2]],"right":[[0,0],[1,0],[0,1],[1,1],[0,2]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[0,0,2],[0,1,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[1,1,1],[0,0,2]],"correct":false,"diff":["front"]}]},{"id":"F1-10","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[0,1],[1,1],[1,2]],"front":[[0,0],[1,0],[0,1],[0,2]],"right":[[0,0],[1,0],[2,0],[0,1],[0,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["right"]}]},{"id":"F1-11","cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,1,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[0,1]],"front":[[0,0],[1,0],[0,1],[1,1],[0,2]],"right":[[0,0],[1,0],[0,1],[1,1],[0,2]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,1,1],[0,0,2]],"correct":true}]},{"id":"F1-12","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1],[0,2]],"front":[[0,0],[1,0],[2,0],[0,1],[1,1]],"right":[[0,0],[1,0],[2,0],[0,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[0,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1],[0,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[0,0,1],[1,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[1,0,1]],"correct":false,"diff":["top"]}]},{"id":"F1-13","cubes":[[0,0,0],[0,1,0],[1,1,0],[0,2,0],[0,0,1],[0,1,1],[1,1,1],[0,2,1]],"views":{"top":[[0,0],[0,1],[1,1],[0,2]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,2,0],[0,0,1],[0,1,1],[1,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,2,0],[0,0,1],[0,1,1],[0,2,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,2,0],[0,0,1],[0,1,1],[1,1,1],[0,2,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,2,0],[0,0,1],[0,1,1],[1,1,1],[0,2,1]],"correct":false,"diff":["top"]}]},{"id":"F1-14","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[2,1,1]],"views":{"top":[[0,0],[1,0],[0,1],[1,1],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[2,1]],"right":[[0,0],[1,0],[0,1],[1,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[1,0,0],[2,0,0],[0,1,0],[1,1,0],[2,1,0],[2,0,1],[0,1,1],[2,1,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,1,1],[2,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1],[2,1,1]],"correct":true}]},{"id":"F1-15","cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,1,1],[0,0,2],[1,0,2]],"views":{"top":[[0,0],[1,0],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],"right":[[0,0],[1,0],[0,1],[1,1],[0,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,1,1],[0,0,2],[1,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,1,1],[0,0,2],[1,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,1,1],[1,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2],[1,0,2]],"correct":false,"diff":["right"]}]},{"id":"F1-16","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[0,1,1]],"views":{"top":[[0,0],[1,0],[0,1],[1,1],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[1,1]],"right":[[0,0],[1,0],[0,1],[1,1]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[0,1,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[0,1,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[1,1,1]],"correct":false,"diff":["top"]}]}],"F2":[{"id":"F2-01","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1]],"front":[[0,0],[1,0],[2,0],[2,1]],"right":[[0,0],[1,0],[0,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[2,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[3,0,0],[1,1,0],[3,0,1]],"correct":false,"diff":["top","front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,0,1],[2,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,0,1]],"correct":true}]},{"id":"F2-02","cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[0,1]],"front":[[0,0],[1,0],[0,1],[0,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["front"]}]},{"id":"F2-03","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1]],"views":{"top":[[0,0],[1,0],[0,1],[1,1]],"front":[[0,0],[1,0],[0,1]],"right":[[0,0],[1,0],[0,1]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,1,1]],"correct":false,"diff":["right"]}]},{"id":"F2-04","cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[0,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[1,1]],"front":[[0,0],[1,0],[2,0],[0,1]],"right":[[0,0],[1,0],[0,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[3,0,0],[2,1,0],[1,0,1]],"correct":false,"diff":["top","front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[0,0,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[2,1,0],[0,0,1]],"correct":false,"diff":["top"]}]},{"id":"F2-05","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[1,0,1]],"views":{"top":[[0,0],[1,0],[0,1],[1,1],[1,2]],"front":[[0,0],[1,0],[1,1]],"right":[[0,0],[1,0],[2,0],[0,1]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[1,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[1,0,1]],"correct":true},{"cubes":[[1,0,0],[0,1,0],[1,1,0],[1,2,0],[1,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[1,0,1],[1,1,1]],"correct":false,"diff":["right"]}]},{"id":"F2-06","cubes":[[0,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[1,1,1]],"views":{"top":[[0,0],[0,1],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[0,1],[1,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[1,0,0],[0,1,0],[1,1,0],[1,0,1],[0,1,1],[1,1,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[1,1,1]],"correct":true},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,1,1],[1,1,1]],"correct":false,"diff":["right"]}]},{"id":"F2-07","cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,0,2]],"views":{"top":[[0,0],[1,0],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1],[1,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[1,0,1],[1,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[1,1,0],[0,0,1],[1,0,1],[1,1,1],[1,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[1,0,2]],"correct":false,"diff":["top"]}]},{"id":"F2-08","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,1,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1],[1,1]],"front":[[0,0],[1,0],[2,0],[0,1]],"right":[[0,0],[1,0],[1,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,1,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,1,1],[1,1,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,1,1]],"correct":true}]},{"id":"F2-09","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[0,0,1],[0,0,2]],"views":{"top":[[0,0],[1,0],[2,0],[0,1],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[0,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[0,0,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[0,0,1],[0,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[2,0,1],[2,0,2]],"correct":false,"diff":["front"]}]},{"id":"F2-10","cubes":[[0,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[0,0,2]],"views":{"top":[[0,0],[0,1],[1,1],[1,2]],"front":[[0,0],[1,0],[0,1],[0,2]],"right":[[0,0],[1,0],[2,0],[0,1],[1,1],[0,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[0,0,2],[0,1,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[0,0,2]],"correct":true},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[1,1,1],[0,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,2,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["top"]}]},{"id":"F2-11","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[1,0,2]],"views":{"top":[[0,0],[1,0],[0,1],[1,1]],"front":[[0,0],[1,0],[0,1],[1,1],[1,2]],"right":[[0,0],[1,0],[0,1],[0,2]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,1,1],[1,1,1],[1,1,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[1,0,2]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[1,0,2]],"correct":true}]},{"id":"F2-12","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,2,0],[0,1,1]],"views":{"top":[[0,0],[1,0],[2,0],[0,1],[1,1],[0,2]],"front":[[0,0],[1,0],[2,0],[0,1]],"right":[[0,0],[1,0],[2,0],[1,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[1,0,0],[0,1,0],[1,1,0],[0,2,0],[1,2,0],[2,2,0],[0,1,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,2,0],[0,1,1],[0,2,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,2,0],[0,1,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[0,2,0],[0,1,1],[1,1,1]],"correct":false,"diff":["front"]}]},{"id":"F2-13","cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[0,2,1],[1,2,1]],"views":{"top":[[0,0],[1,0],[0,1],[0,2],[1,2]],"front":[[0,0],[1,0],[0,1],[1,1]],"right":[[0,0],[1,0],[2,0],[0,1],[2,1]]},"answer":3,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[0,2,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[0,2,1],[1,2,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[0,2,1],[1,2,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[0,2,0],[1,2,0],[0,0,1],[1,0,1]],"correct":false,"diff":["right"]}]},{"id":"F2-14","cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[2,0,1]],"views":{"top":[[0,0],[1,0],[2,0],[1,1],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],"right":[[0,0],[1,0],[0,1]]},"answer":4,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[2,1,1]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,1,0],[1,0,1],[2,0,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[0,0,1],[1,0,1],[2,0,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[2,0,1]],"correct":true}]},{"id":"F2-15","cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[0,0,2],[0,1,2]],"views":{"top":[[0,0],[1,0],[0,1],[1,1]],"front":[[0,0],[1,0],[0,1],[0,2]],"right":[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]]},"answer":2,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[1,0,1],[1,1,1],[1,0,2],[1,1,2]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[0,0,2],[0,1,2]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[0,0,2]],"correct":false,"diff":["right"]},{"cubes":[[0,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[0,0,2],[0,1,2]],"correct":false,"diff":["top"]}]},{"id":"F2-16","cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[0,0,1],[1,0,1],[2,0,1],[2,1,1]],"views":{"top":[[0,0],[1,0],[2,0],[2,1]],"front":[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],"right":[[0,0],[1,0],[0,1],[1,1]]},"answer":1,"hiddenExcluded":0,"options":[{"cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[0,0,1],[1,0,1],[2,0,1],[2,1,1]],"correct":true},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1],[1,0,1],[2,0,1],[0,1,1]],"correct":false,"diff":["top"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[0,0,1],[2,0,1],[2,1,1]],"correct":false,"diff":["front"]},{"cubes":[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[0,0,1],[1,0,1],[2,0,1]],"correct":false,"diff":["right"]}]}]};
-const NET={"version":"net-2","practice":{"type":"fold","prompt":"練習：哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NP01","answer":2},"learn":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":6,"baseN":6,"outerN":6,"outerAt":4,"s":1,"h":1.6},"netSolid":{"family":"prism","n":6,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":6,"s":1}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"cylinder","r":0.6,"h":1.6}}],"id":"NL01","answer":2},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"fan","baseAt":4},"netSolid":{"family":"pyramid","n":5,"s":1},"options":[{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"cone","r":0.6,"l":1.5}}],"id":"NL02","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]}],"id":"NL03","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":0,"w":2,"h":2},{"x":4,"y":0,"w":1,"h":2},{"x":5,"y":0,"w":2,"h":2},{"x":1,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":2},{"x":3,"y":1,"w":1,"h":2},{"x":4,"y":1,"w":2,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":4,"y":3,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":2,"h":1}]}],"id":"NL04","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}],"labels":["D","C","E","A","★","B"],"star":4,"options":[{"text":"B"},{"text":"A"},{"text":"D"},{"text":"E"}],"id":"NL05","answer":3},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","E","D","A","★","B"],"star":4,"options":[{"text":"D"},{"text":"E"},{"text":"B"},{"text":"C"}],"id":"NL06","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角柱？","solid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":4,"baseN":3,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[0,2],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":4,"s":1,"h":1.6,"top":[0],"bottom":[0]}}],"id":"NL07","answer":1},{"type":"pick","prompt":"哪一張展開圖可以折成這個四角錐？","solid":{"family":"pyramid","n":4,"s":1},"options":[{"net":{"family":"pyramid","baseN":4,"tris":3,"s":1,"t":1.118033988749895,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":1}},{"net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":0.30000000000000004,"layout":"star"}}],"id":"NL08","answer":2},{"type":"area","kind":"cuboid","prompt":"長 2 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0]],"dims":[2,2,1],"options":[{"value":8},{"value":4},{"value":20},{"value":16}],"id":"NL09","answer":4},{"type":"area","kind":"cut","prompt":"把邊長 2 公分的正方體切成兩個一樣大的長方體（如圖），兩塊的表面積合起來是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,0,2],[0,1,2],[1,0,2],[1,1,2]],"side":2,"options":[{"value":24},{"value":28},{"value":32},{"value":48}],"id":"NL10","answer":3}],"F1":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}}],"id":"NA-01","answer":4},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NA-02","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[2.710851801471892],"bottom":[1.2343266065534049],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}}],"id":"NA-03","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"},"netSolid":{"family":"cone","r":0.6,"l":1.5},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NA-04","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NA-05","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]}],"id":"NA-06","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":4,"w":1,"h":2},{"x":2,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":2},{"x":1,"y":1,"w":1,"h":2},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":2}]},{"rects":[{"x":1,"y":4,"w":1,"h":2},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":2,"h":1}]},{"rects":[{"x":1,"y":5,"w":1,"h":2},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":2},{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NA-07","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":2,"h":3}]},{"rects":[{"x":6,"y":4,"w":2,"h":1},{"x":6,"y":1,"w":2,"h":3},{"x":3,"y":4,"w":3,"h":1},{"x":6,"y":0,"w":2,"h":1},{"x":3,"y":5,"w":3,"h":2},{"x":0,"y":4,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":2}]}],"id":"NA-08","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}],"labels":["★","D","E","C","B","A"],"star":0,"options":[{"text":"C"},{"text":"A"},{"text":"E"},{"text":"B"}],"id":"NA-09","answer":2},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","D","A","★","B","E"],"star":3,"options":[{"text":"C"},{"text":"B"},{"text":"E"},{"text":"D"}],"id":"NA-10","answer":1},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":0,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":4,"y":1,"w":1,"h":1}],"labels":["C","B","D","A","★","E"],"star":4,"options":[{"text":"C"},{"text":"A"},{"text":"B"},{"text":"D"}],"id":"NA-11","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":2,"h":1}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":0,"w":1,"h":2}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":1,"h":1}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":1,"h":2}]}],"id":"NA-12","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":4,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":6,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}}],"id":"NA-13","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}}],"id":"NA-14","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓柱？","solid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[0.7539822368615504,3.0159289474462017],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[1.1859146825098763],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[2.479429267571818],"bottom":[2.0165613462995036],"side":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":["L","R"],"top":[],"bottom":[]}}],"id":"NA-15","answer":3},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NA-16","answer":1},{"type":"area","kind":"cuboid","prompt":"長 3 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":11},{"value":6},{"value":22},{"value":24}],"id":"NA-17","answer":3},{"type":"area","kind":"face","prompt":"這個正方體，一個面的面積是 4 平方公分。它的表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],"face":4,"side":2,"options":[{"value":24},{"value":16},{"value":12},{"value":8}],"id":"NA-18","answer":1},{"type":"area","kind":"glue","prompt":"把兩個邊長 1 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[1,0,0]],"dims":[2,1,1],"side":1,"options":[{"value":12},{"value":10},{"value":11},{"value":2}],"id":"NA-19","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 3 公分、寬 2 公分、高 1 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":22},{"value":10},{"value":6},{"value":16}],"id":"NA-20","answer":4}],"F2":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[1],"bottom":[1]},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}}],"id":"NB-01","answer":4},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"star"},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NB-02","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[1.5068766653358578],"bottom":[1.907025868130487],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}}],"id":"NB-03","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"},"netSolid":{"family":"cone","r":0.6,"l":1.5},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NB-04","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]}],"id":"NB-05","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":1,"h":1}]},{"rects":[{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]}],"id":"NB-06","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":2,"w":2,"h":1},{"x":4,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":2,"h":1},{"x":2,"y":4,"w":2,"h":1},{"x":4,"y":0,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":1,"y":4,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":2,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":2,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NB-07","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":5,"y":2,"w":2,"h":3},{"x":5,"y":1,"w":2,"h":1},{"x":7,"y":2,"w":1,"h":3},{"x":2,"y":1,"w":3,"h":1},{"x":0,"y":1,"w":2,"h":1},{"x":5,"y":0,"w":2,"h":1}]},{"rects":[{"x":5,"y":1,"w":2,"h":3},{"x":5,"y":0,"w":2,"h":1},{"x":7,"y":1,"w":1,"h":3},{"x":2,"y":0,"w":3,"h":1},{"x":0,"y":0,"w":2,"h":1},{"x":0,"y":1,"w":2,"h":3}]},{"rects":[{"x":4,"y":4,"w":2,"h":3},{"x":4,"y":3,"w":2,"h":1},{"x":6,"y":4,"w":1,"h":3},{"x":4,"y":0,"w":2,"h":3},{"x":1,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":1,"h":2}]},{"rects":[{"x":5,"y":4,"w":2,"h":3},{"x":5,"y":3,"w":2,"h":1},{"x":7,"y":4,"w":1,"h":3},{"x":5,"y":0,"w":2,"h":3},{"x":2,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":2,"h":1}]}],"id":"NB-08","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}],"labels":["C","D","E","B","A","★"],"star":5,"options":[{"text":"E"},{"text":"C"},{"text":"A"},{"text":"D"}],"id":"NB-09","answer":2},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["D","C","A","E","B","★"],"star":5,"options":[{"text":"A"},{"text":"B"},{"text":"D"},{"text":"C"}],"id":"NB-10","answer":1},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1}],"labels":["★","B","E","A","C","D"],"star":0,"options":[{"text":"E"},{"text":"B"},{"text":"C"},{"text":"D"}],"id":"NB-11","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":2,"w":2,"h":2},{"x":2,"y":4,"w":2,"h":1},{"x":4,"y":2,"w":1,"h":2},{"x":4,"y":0,"w":1,"h":2},{"x":2,"y":5,"w":2,"h":2},{"x":0,"y":2,"w":2,"h":1}]},{"rects":[{"x":0,"y":2,"w":2,"h":2},{"x":0,"y":4,"w":2,"h":1},{"x":2,"y":2,"w":1,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":0,"y":5,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":2},{"x":1,"y":3,"w":2,"h":1},{"x":0,"y":1,"w":1,"h":2},{"x":3,"y":1,"w":1,"h":2},{"x":1,"y":4,"w":2,"h":2},{"x":3,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":1,"y":4,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":3,"y":0,"w":1,"h":2},{"x":1,"y":5,"w":2,"h":2}]}],"id":"NB-12","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"strip","n":4,"baseN":5,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":6,"s":1,"h":1.6,"top":[0],"bottom":[1]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[1],"bottom":[4]}}],"id":"NB-13","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"fan","baseAt":1}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}}],"id":"NB-14","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓柱？","solid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[0.7539822368615504,3.0159289474462017],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[1.5077148196138335],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[1.5394315091161161],"bottom":[2.4895144468024144],"side":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":["L","R"],"top":[],"bottom":[]}}],"id":"NB-15","answer":3},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NB-16","answer":1},{"type":"area","kind":"cuboid","prompt":"長 4 公分、寬 1 公分、高 2 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[1,0,0],[1,0,1],[2,0,0],[2,0,1],[3,0,0],[3,0,1]],"dims":[4,1,2],"options":[{"value":14},{"value":8},{"value":28},{"value":12}],"id":"NB-17","answer":3},{"type":"area","kind":"face","prompt":"這個正方體，一個面的面積是 9 平方公分。它的表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,0,2],[0,1,0],[0,1,1],[0,1,2],[0,2,0],[0,2,1],[0,2,2],[1,0,0],[1,0,1],[1,0,2],[1,1,0],[1,1,1],[1,1,2],[1,2,0],[1,2,1],[1,2,2],[2,0,0],[2,0,1],[2,0,2],[2,1,0],[2,1,1],[2,1,2],[2,2,0],[2,2,1],[2,2,2]],"face":9,"side":3,"options":[{"value":54},{"value":36},{"value":27},{"value":15}],"id":"NB-18","answer":1},{"type":"area","kind":"glue","prompt":"把兩個邊長 2 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1],[2,0,0],[2,0,1],[2,1,0],[2,1,1],[3,0,0],[3,0,1],[3,1,0],[3,1,1]],"dims":[4,2,2],"side":2,"options":[{"value":48},{"value":40},{"value":44},{"value":16}],"id":"NB-19","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 2 公分、寬 2 公分、高 2 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],"dims":[2,2,2],"options":[{"value":24},{"value":16},{"value":8},{"value":20}],"id":"NB-20","answer":4}]};
+const NET={"version":"net-3","practice":{"type":"fold","prompt":"練習：哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NP01","answer":2},"learn":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":6,"baseN":6,"outerN":6,"outerAt":4,"s":1,"h":1.6},"netSolid":{"family":"prism","n":6,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":6,"s":1}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"cylinder","r":0.6,"h":1.6}}],"id":"NL01","answer":2},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"fan","baseAt":4},"netSolid":{"family":"pyramid","n":5,"s":1},"options":[{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"cone","r":0.6,"l":1.5}}],"id":"NL02","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]}],"id":"NL03","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":0,"w":2,"h":2},{"x":4,"y":0,"w":1,"h":2},{"x":5,"y":0,"w":2,"h":2},{"x":1,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":2},{"x":3,"y":1,"w":1,"h":2},{"x":4,"y":1,"w":2,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":4,"y":3,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":2,"h":1}]}],"id":"NL04","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}],"labels":["D","C","E","A","★","B"],"star":4,"options":[{"text":"B"},{"text":"A"},{"text":"D"},{"text":"E"}],"id":"NL05","answer":3},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","E","D","A","★","B"],"star":4,"options":[{"text":"D"},{"text":"E"},{"text":"B"},{"text":"C"}],"id":"NL06","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角柱？","solid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":4,"baseN":3,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[0,2],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":4,"s":1,"h":1.6,"top":[0],"bottom":[0]}}],"id":"NL07","answer":1},{"type":"pick","prompt":"哪一張展開圖可以折成這個四角錐？","solid":{"family":"pyramid","n":4,"s":1},"options":[{"net":{"family":"pyramid","baseN":4,"tris":3,"s":1,"t":1.118033988749895,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":1}},{"net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":0.30000000000000004,"layout":"star"}}],"id":"NL08","answer":2},{"type":"area","kind":"cuboid","prompt":"長 2 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0]],"dims":[2,2,1],"options":[{"value":8},{"value":4},{"value":20},{"value":16}],"id":"NL09","answer":4},{"type":"area","kind":"cut","prompt":"把邊長 2 公分的正方體切成兩個一樣大的長方體（如圖），兩塊的表面積合起來是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,0,2],[0,1,2],[1,0,2],[1,1,2]],"side":2,"options":[{"value":24},{"value":28},{"value":32},{"value":48}],"id":"NL10","answer":3}],"F1":[{"type":"know","prompt":"這是哪一種立體形體？","fact":{"q":"name","solid":{"family":"prism","n":3,"s":1,"h":1.6}},"options":[{"text":"三角錐"},{"text":"三角柱"},{"text":"四角柱"},{"text":"四角錐"}],"solid":{"family":"prism","n":3,"s":1,"h":1.6},"answer":2,"id":"NA-01"},{"type":"know","prompt":"這是哪一種立體形體？","fact":{"q":"name","solid":{"family":"cone","r":0.6,"l":1.5}},"options":[{"text":"圓柱"},{"text":"三角柱"},{"text":"圓錐"},{"text":"四角錐"}],"solid":{"family":"cone","r":0.6,"l":1.5},"answer":3,"id":"NA-02"},{"type":"know","prompt":"五角柱有幾個底面？","fact":{"q":"bases","solid":{"family":"prism","n":5,"s":1,"h":1.6}},"options":[{"text":"2 個"},{"text":"1 個"},{"text":"5 個"},{"text":"7 個"}],"answer":1,"id":"NA-03"},{"type":"know","prompt":"三角柱有幾個側面？","fact":{"q":"sides","solid":{"family":"prism","n":3,"s":1,"h":1.6}},"options":[{"text":"2 個"},{"text":"4 個"},{"text":"5 個"},{"text":"3 個"}],"answer":4,"id":"NA-04"},{"type":"know","prompt":"五角錐包含底面在內，一共有幾個面？","fact":{"q":"faces","solid":{"family":"pyramid","n":5,"s":1}},"options":[{"text":"6 個"},{"text":"4 個"},{"text":"5 個"},{"text":"7 個"}],"answer":1,"id":"NA-05"},{"type":"know","prompt":"四角錐的側面是什麼形狀？","fact":{"q":"sideShape","solid":{"family":"pyramid","n":4,"s":1}},"options":[{"text":"正方形"},{"text":"長方形"},{"text":"圓形"},{"text":"三角形"}],"answer":4,"id":"NA-06"},{"type":"know","prompt":"把圓柱的側面完全展開，會是什麼形狀？","fact":{"q":"sideUnroll","solid":{"family":"cylinder","r":0.6,"h":1.6}},"options":[{"text":"三角形"},{"text":"長方形"},{"text":"圓形"},{"text":"扇形"}],"answer":2,"id":"NA-07"},{"type":"know","prompt":"五角柱的展開圖是由哪些平面圖形組成的？","fact":{"q":"netParts","solid":{"family":"prism","n":5,"s":1,"h":1.6}},"options":[{"text":"1 個五邊形、5 個三角形"},{"text":"2 個五邊形、5 個三角形"},{"text":"2 個五邊形、5 個長方形"},{"text":"1 個五邊形、5 個長方形"}],"answer":3,"id":"NA-08"},{"type":"know","prompt":"關於柱體的兩個底面，下列何者正確？","fact":{"q":"prismBases"},"options":[{"text":"形狀相同，但大小不同"},{"text":"形狀和大小都相同"},{"text":"大小相同，但形狀不同"},{"text":"形狀和大小都不同"}],"answer":2,"id":"NA-09"},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NA-10","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NA-11","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[2.710851801471892],"bottom":[1.2343266065534049],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"cylinder","r":0.6,"h":1.6}}],"id":"NA-12","answer":4},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NA-13","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]}],"id":"NA-14","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":4,"w":1,"h":2},{"x":2,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":2},{"x":1,"y":1,"w":1,"h":2},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":2}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":2,"h":1}]},{"rects":[{"x":1,"y":4,"w":1,"h":2},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":5,"w":1,"h":2},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":2},{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NA-15","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":2,"h":3}]},{"rects":[{"x":6,"y":4,"w":2,"h":1},{"x":6,"y":1,"w":2,"h":3},{"x":3,"y":4,"w":3,"h":1},{"x":6,"y":0,"w":2,"h":1},{"x":3,"y":5,"w":3,"h":2},{"x":0,"y":4,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":2}]}],"id":"NA-16","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}],"labels":["★","D","E","C","B","A"],"star":0,"options":[{"text":"C"},{"text":"E"},{"text":"A"},{"text":"B"}],"id":"NA-17","answer":3},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","D","A","★","B","E"],"star":3,"options":[{"text":"B"},{"text":"C"},{"text":"E"},{"text":"D"}],"id":"NA-18","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"radial","n":4,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":6,"outerAt":1,"s":1,"h":1.6}}],"id":"NA-19","answer":1},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"star"}}],"id":"NA-20","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NA-21","answer":1},{"type":"area","kind":"cube","side":3,"cubes":[[0,0,0],[0,0,1],[0,0,2],[0,1,0],[0,1,1],[0,1,2],[0,2,0],[0,2,1],[0,2,2],[1,0,0],[1,0,1],[1,0,2],[1,1,0],[1,1,1],[1,1,2],[1,2,0],[1,2,1],[1,2,2],[2,0,0],[2,0,1],[2,0,2],[2,1,0],[2,1,1],[2,1,2],[2,2,0],[2,2,1],[2,2,2]],"prompt":"邊長 3 公分的正方體，表面積是多少平方公分？","options":[{"value":9},{"value":27},{"value":54},{"value":36}],"answer":3,"id":"NA-22"},{"type":"area","kind":"cuboid","prompt":"長 3 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":11},{"value":6},{"value":24},{"value":22}],"id":"NA-23","answer":4},{"type":"area","kind":"glue","prompt":"把兩個邊長 1 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[1,0,0]],"dims":[2,1,1],"side":1,"options":[{"value":12},{"value":10},{"value":11},{"value":2}],"id":"NA-24","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 3 公分、寬 2 公分、高 1 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":22},{"value":10},{"value":6},{"value":16}],"id":"NA-25","answer":4}],"F2":[{"type":"know","prompt":"這是哪一種立體形體？","fact":{"q":"name","solid":{"family":"prism","n":5,"s":1,"h":1.6}},"options":[{"text":"五角錐"},{"text":"五角柱"},{"text":"四角柱"},{"text":"六角柱"}],"solid":{"family":"prism","n":5,"s":1,"h":1.6},"answer":2,"id":"NB-01"},{"type":"know","prompt":"這是哪一種立體形體？","fact":{"q":"name","solid":{"family":"pyramid","n":4,"s":1}},"options":[{"text":"四角柱"},{"text":"三角柱"},{"text":"四角錐"},{"text":"圓錐"}],"solid":{"family":"pyramid","n":4,"s":1},"answer":3,"id":"NB-02"},{"type":"know","prompt":"六角柱有幾個底面？","fact":{"q":"bases","solid":{"family":"prism","n":6,"s":1,"h":1.6}},"options":[{"text":"2 個"},{"text":"1 個"},{"text":"6 個"},{"text":"8 個"}],"answer":1,"id":"NB-03"},{"type":"know","prompt":"四角錐有幾個側面？","fact":{"q":"sides","solid":{"family":"pyramid","n":4,"s":1}},"options":[{"text":"2 個"},{"text":"3 個"},{"text":"5 個"},{"text":"4 個"}],"answer":4,"id":"NB-04"},{"type":"know","prompt":"六角柱包含底面在內，一共有幾個面？","fact":{"q":"faces","solid":{"family":"prism","n":6,"s":1,"h":1.6}},"options":[{"text":"8 個"},{"text":"6 個"},{"text":"7 個"},{"text":"9 個"}],"answer":1,"id":"NB-05"},{"type":"know","prompt":"五角柱的側面是什麼形狀？","fact":{"q":"sideShape","solid":{"family":"prism","n":5,"s":1,"h":1.6}},"options":[{"text":"五邊形"},{"text":"三角形"},{"text":"圓形"},{"text":"長方形"}],"answer":4,"id":"NB-06"},{"type":"know","prompt":"把圓錐的側面完全展開，會是什麼形狀？","fact":{"q":"sideUnroll","solid":{"family":"cone","r":0.6,"l":1.5}},"options":[{"text":"三角形"},{"text":"扇形"},{"text":"圓形"},{"text":"長方形"}],"answer":2,"id":"NB-07"},{"type":"know","prompt":"五角錐的展開圖是由哪些平面圖形組成的？","fact":{"q":"netParts","solid":{"family":"pyramid","n":5,"s":1}},"options":[{"text":"2 個五邊形、5 個長方形"},{"text":"2 個五邊形、5 個三角形"},{"text":"1 個五邊形、5 個三角形"},{"text":"1 個五邊形、5 個長方形"}],"answer":3,"id":"NB-08"},{"type":"know","prompt":"關於柱體與錐體的底面，下列何者正確？","fact":{"q":"prismVsPyramid"},"options":[{"text":"柱體和錐體都有兩個底面"},{"text":"柱體有兩個底面，錐體有一個底面"},{"text":"柱體和錐體都只有一個底面"},{"text":"柱體有一個底面，錐體有兩個底面"}],"answer":2,"id":"NB-09"},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[1],"bottom":[1]},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NB-10","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"star"},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NB-11","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[1.5068766653358578],"bottom":[1.907025868130487],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"cylinder","r":0.6,"h":1.6}}],"id":"NB-12","answer":4},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]}],"id":"NB-13","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":1,"h":1}]},{"rects":[{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]}],"id":"NB-14","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":2,"w":2,"h":1},{"x":4,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":2,"h":1},{"x":2,"y":4,"w":2,"h":1},{"x":4,"y":0,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":1}]},{"rects":[{"x":1,"y":1,"w":2,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":2,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":2,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":1,"y":4,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NB-15","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":5,"y":2,"w":2,"h":3},{"x":5,"y":1,"w":2,"h":1},{"x":7,"y":2,"w":1,"h":3},{"x":2,"y":1,"w":3,"h":1},{"x":0,"y":1,"w":2,"h":1},{"x":5,"y":0,"w":2,"h":1}]},{"rects":[{"x":5,"y":1,"w":2,"h":3},{"x":5,"y":0,"w":2,"h":1},{"x":7,"y":1,"w":1,"h":3},{"x":2,"y":0,"w":3,"h":1},{"x":0,"y":0,"w":2,"h":1},{"x":0,"y":1,"w":2,"h":3}]},{"rects":[{"x":4,"y":4,"w":2,"h":3},{"x":4,"y":3,"w":2,"h":1},{"x":6,"y":4,"w":1,"h":3},{"x":4,"y":0,"w":2,"h":3},{"x":1,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":1,"h":2}]},{"rects":[{"x":5,"y":4,"w":2,"h":3},{"x":5,"y":3,"w":2,"h":1},{"x":7,"y":4,"w":1,"h":3},{"x":5,"y":0,"w":2,"h":3},{"x":2,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":2,"h":1}]}],"id":"NB-16","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}],"labels":["C","D","E","B","A","★"],"star":5,"options":[{"text":"E"},{"text":"A"},{"text":"C"},{"text":"D"}],"id":"NB-17","answer":3},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["D","C","A","E","B","★"],"star":5,"options":[{"text":"B"},{"text":"A"},{"text":"D"},{"text":"C"}],"id":"NB-18","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[1],"bottom":[4]}},{"net":{"family":"prism","layout":"strip","n":4,"baseN":5,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":6,"s":1,"h":1.6,"top":[0],"bottom":[1]}}],"id":"NB-19","answer":1},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"fan","baseAt":1}}],"id":"NB-20","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NB-21","answer":1},{"type":"area","kind":"cube","side":4,"cubes":[[0,0,0],[0,0,1],[0,0,2],[0,0,3],[0,1,0],[0,1,1],[0,1,2],[0,1,3],[0,2,0],[0,2,1],[0,2,2],[0,2,3],[0,3,0],[0,3,1],[0,3,2],[0,3,3],[1,0,0],[1,0,1],[1,0,2],[1,0,3],[1,1,0],[1,1,1],[1,1,2],[1,1,3],[1,2,0],[1,2,1],[1,2,2],[1,2,3],[1,3,0],[1,3,1],[1,3,2],[1,3,3],[2,0,0],[2,0,1],[2,0,2],[2,0,3],[2,1,0],[2,1,1],[2,1,2],[2,1,3],[2,2,0],[2,2,1],[2,2,2],[2,2,3],[2,3,0],[2,3,1],[2,3,2],[2,3,3],[3,0,0],[3,0,1],[3,0,2],[3,0,3],[3,1,0],[3,1,1],[3,1,2],[3,1,3],[3,2,0],[3,2,1],[3,2,2],[3,2,3],[3,3,0],[3,3,1],[3,3,2],[3,3,3]],"prompt":"邊長 4 公分的正方體，表面積是多少平方公分？","options":[{"value":16},{"value":64},{"value":96},{"value":48}],"answer":3,"id":"NB-22"},{"type":"area","kind":"cuboid","prompt":"長 4 公分、寬 1 公分、高 2 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[1,0,0],[1,0,1],[2,0,0],[2,0,1],[3,0,0],[3,0,1]],"dims":[4,1,2],"options":[{"value":14},{"value":8},{"value":12},{"value":28}],"id":"NB-23","answer":4},{"type":"area","kind":"glue","prompt":"把兩個邊長 2 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1],[2,0,0],[2,0,1],[2,1,0],[2,1,1],[3,0,0],[3,0,1],[3,1,0],[3,1,1]],"dims":[4,2,2],"side":2,"options":[{"value":48},{"value":40},{"value":44},{"value":16}],"id":"NB-24","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 2 公分、寬 2 公分、高 2 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],"dims":[2,2,2],"options":[{"value":24},{"value":16},{"value":8},{"value":20}],"id":"NB-25","answer":4}]};
 const MODULES={
   ortho:{key:'ortho',version:'ortho-1',name:'三視圖積木',practice:PRACTICE_ITEM,learn:ITEMS,forms:TEST_FORMS,
     intro:'每一題會給你積木的前視圖、上視圖和右視圖。請從四個積木中，選出和三張圖都相符的那一個。積木底板的紅色邊是積木的前面。'},
   net:{key:'net',version:NET.version,name:'幾何展開圖',practice:NET.practice,learn:NET.learn,forms:{F1:NET.F1,F2:NET.F2},
-    intro:'題目會出現立體或展開圖。請想一想展開圖折起來會變成什麼樣子，從四個選項中選出正確的一個。'}
+    intro:'題目有立體形體的概念題、看展開圖的題目，也有表面積的題目。請仔細想一想，從四個選項中選出正確的一個。'}
 };
 const FORM_NAME={F1:'甲卷',F2:'乙卷'};
 const PHASE_NAME={pre:'前測',learn:'學習活動',post:'後測'};
-const TYPE_NAME={O:'三視圖',fold:'折成立體',opp:'相對面',id:'辨認形體',pick:'選展開圖',area:'表面積'};
-const AREA_NAME={cuboid:'長方體',face:'由一面求正方體',glue:'黏合',cut:'切割',open:'無蓋盒子'};
+const TYPE_NAME={O:'三視圖',fold:'折成立體',opp:'相對面',id:'辨認形體',pick:'選展開圖',area:'表面積',know:'形體概念'};
+const AREA_NAME={cuboid:'長方體',face:'由一面求正方體',cube:'正方體（由邊長）',glue:'黏合',cut:'切割',open:'無蓋盒子'};
+const KNOW_NAME={name:'辨認立體',bases:'底面數',sides:'側面數',faces:'總面數',sideShape:'側面形狀',sideUnroll:'曲面展開',netParts:'展開圖組成',prismBases:'柱體底面',prismVsPyramid:'柱體與錐體'};
 const otherForm=f=>f==='F1'?'F2':'F1';
 
 const $=id=>document.getElementById(id);
@@ -704,8 +3075,22 @@ const LS={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){storageOK=false;}},
   del(k){try{localStorage.removeItem(k);}catch(e){}}
 };
+// 線上施測連結：網址帶 ?t=… 時依連結內容直接進入該班測驗，不改動這台裝置原本的設定
+const CLS_RE=/^[\p{L}\p{N}_-]{1,20}$/u;
+const normCls=x=>String(x||'').normalize('NFKC').replace(/\s+/g,'');
+function linkSum(b){let h=2166136261;const x=b+'|spatial-link';for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36).slice(0,5);}
+function b64u(x){return btoa(unescape(encodeURIComponent(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(b){return decodeURIComponent(escape(atob(b.replace(/-/g,'+').replace(/_/g,'/'))));}
+function makeLink(o){const b=b64u(JSON.stringify(o));return location.origin+location.pathname+'?t='+b+'.'+linkSum(b);}
+const LINK=(()=>{let t=null;try{t=new URLSearchParams(location.search).get('t');}catch(e){}if(!t)return null;
+  try{const[b,c]=t.split('.');if(!b||linkSum(b)!==c)return{bad:true};const o=JSON.parse(unb64u(b));
+    if(!MODULES[o.m]||!['pre','post'].includes(o.p)||!['F1','F2'].includes(o.f)||!CLS_RE.test(o.c))return{bad:true};
+    return o;}catch(e){return{bad:true};}})();
+const inLink=()=>!!(LINK&&!LINK.bad);
 let config=LS.get('sp.config',null);
 if(config){if(!config.phase)config={...config,phase:'learn',form:'F1'};if(!config.instrument)config={...config,instrument:'ortho'};}
+// 連結中的 f 是「這次要用的卷」；config.form 記錄前測卷別，後測會自動換成另一卷
+if(inLink())config={instrument:LINK.m,cls:LINK.c,phase:LINK.p,group:'U',form:LINK.p==='post'?otherForm(LINK.f):LINK.f,pin:'',link:true};
 let EV=LS.get('sp.events',[]);
 let TESTS=LS.get('sp.tests',[]);
 let PRAC=LS.get('sp.practice',[]);
@@ -755,6 +3140,11 @@ function renderSync(){
   if(!SYNC.url){dot.textContent='';dot.className='';}
   else if(QUEUE.length){dot.textContent=`☁ ${QUEUE.length} 筆待上傳${syncState.err?'（稍後重試）':''}`;dot.className=syncState.err?'err':'pending';}
   else{dot.textContent='☁ 已同步';dot.className='ok';}
+  const ds=$('doneSync');
+  if(ds){const on=inLink()&&!$('done').hidden&&!!SYNC.url;ds.hidden=!on;
+    if(on)ds.textContent=!QUEUE.length?'✅ 答案已經送出，可以關閉這個頁面了。'
+      :syncState.err?'目前連不上網路，答案已先存在這台裝置。請連上網路後，再打開同一個連結，答案會自動送出。'
+      :'正在送出答案，請不要關閉這個頁面…';}
   const st=$('syncStat');if(!st)return;
   st.textContent=`裝置代碼 ${DEVICE_ID}｜${SYNC.url?`待上傳 ${QUEUE.length} 筆｜上次成功上傳 ${syncState.last?new Date(syncState.last).toLocaleString():'尚無'}${syncState.err?`｜問題：${syncState.err}`:''}`:'尚未設定雲端同步'}`;
 }
@@ -775,7 +3165,7 @@ const deviceForm=c=>c.phase==='post'?otherForm(c.form):c.form;
 const LABELS=['①','②','③','④'];
 const itemType=it=>it.type||'O';
 
-function show(id){['admin','welcome','task','done','glFail','guide'].forEach(s=>$(s).hidden=s!==id);$('guideBtn').hidden=id==='task';}
+function show(id){['admin','welcome','task','done','glFail','guide','linkBad'].forEach(s=>$(s).hidden=s!==id);$('guideBtn').hidden=id==='task'||inLink();$('adminBtn').hidden=inLink();}
 
 /* ---------- 紀錄 ---------- */
 function log(code,extra={}){
@@ -996,15 +3386,19 @@ function renderItem(it){
   }else if(type==='area'){
     stim3d=it.kind==='open'?{kind:'openbox',dims:it.dims}:{kind:'cubes',cubes:it.cubes,plate:false};
     optSpecs=it.options.map(o=>({kind:'svg',el:()=>labelSvg(String(o.value))}));
+  }else if(type==='know'){
+    if(it.solid)stim3d={kind:'solid',solid:it.solid};
+    optSpecs=it.options.map(o=>({kind:'text',text:o.text}));
   }
   if(stim3d){SGL.card.hidden=false;SGL.card.classList.toggle('rot',canRotate());SGL.reset.hidden=!canRotate();
     setModel(SGL,stim3d,specRadius(stim3d)*1.15);}
-  const g3=optSpecs.filter(s=>s.kind!=='svg');
+  const flat=k=>k==='svg'||k==='text';
+  const g3=optSpecs.filter(s=>!flat(s.kind));
   const half=type==='O'?Math.max(...it.options.map(o=>{const n=o.cubes;const W=Math.max(...n.map(p=>p[0]))+1,D=Math.max(...n.map(p=>p[1]))+1,H=Math.max(...n.map(p=>p[2]))+1;return Math.hypot(W+0.8,D+0.8,H);}))*0.56
     :g3.length?Math.max(...g3.map(specRadius))*1.15:1;
-  GL.forEach((g,k)=>{const sp=optSpecs[k],is3=sp.kind!=='svg';
+  GL.forEach((g,k)=>{const sp=optSpecs[k],is3=!flat(sp.kind);g.svgBox.classList.toggle('txt',sp.kind==='text');
     g.cv.hidden=!is3;g.svgBox.hidden=is3;g.card.classList.toggle('rot',is3&&canRotate());g.reset.hidden=!(is3&&canRotate());
-    if(is3)setModel(g,sp,half);else{clearModel(g);g.svgBox.replaceChildren(sp.el());}});
+    if(is3)setModel(g,sp,half);else{clearModel(g);if(sp.kind==='text'){const t=document.createElement('span');t.textContent=sp.text;g.svgBox.replaceChildren(t);}else g.svgBox.replaceChildren(sp.el());}});
   const any3=stim3d||g3.length;
   $('rotTip').hidden=!(canRotate()&&any3);
 }
@@ -1072,10 +3466,15 @@ function next(){
   log('NEXT',{rt_ms:now-run.tOpen,rotations:run.rot,away_ms:run.away||0,away_count:run.awayN||0,...rotInfo(),fb_ms:run.fbAt?now-run.fbAt:''});
   advance();
 }
+function afterDone(){
+  if(inLink()){$('doneMsg').textContent='辛苦了！';syncState.err='';clearTimeout(syncTimer);doSync();}
+  else $('doneMsg').textContent='請把裝置交還給老師。';
+  renderSync();
+}
 function advance(){
   if(run.stage==='practice'){run.stage='formal';run.idx=0;run.evi=0;showItem();return;}
   run.idx++;
-  if(run.idx>=seq().length){run=null;LS.del('sp.run');show('done');return;}
+  if(run.idx>=seq().length){run=null;LS.del('sp.run');show('done');afterDone();return;}
   showItem();
 }
 
@@ -1093,12 +3492,28 @@ function openWelcome(){
   $('resumeBox').hidden=!unfinished;$('startBox').hidden=!!unfinished;
   if(unfinished)$('resumeText').textContent=`代號 ${run.participant} 尚未完成（第 ${run.idx+1} 題），要繼續嗎？`;
   else{run=null;LS.del('sp.run');$('pid').value='';}
+  const L=inLink();
+  if(L)$('wTitle').textContent=`${m.name}小測驗（${PHASE_NAME[config.phase]}）`;
+  $('wClass').hidden=!L;$('wClass').textContent=`${config.cls} 班`;
+  $('startBox').hidden=!!unfinished||L;$('linkBox').hidden=!!unfinished||!L;$('linkConfirm').hidden=true;$('seat').value='';
 }
 $('startBtn').onclick=()=>{
-  const id=$('pid').value.trim();
-  if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){alert('請輸入英文、數字或連字號組成的代號，不要輸入姓名。');return;}
-  const pre=id.includes('-')?id.split('-')[0]:'';
+  // 「班級-座號」的座號統一補成兩位數（601-7 → 601-07），和線上連結產生的代號一致
+  const id=$('pid').value.normalize('NFKC').replace(/\s+/g,'').replace(/^(.+)-(\d{1,2})$/,(m,a,b)=>a+'-'+b.padStart(2,'0'));
+  const ascii=/^[A-Za-z0-9_-]{1,40}$/.test(id),clsSeat=id.startsWith(config.cls+'-')&&/^\d{1,3}$/.test(id.slice(config.cls.length+1));
+  if(!ascii&&!clsSeat){alert(`請輸入老師給你的代號，例如 ${config.cls}-07，不要輸入姓名。`);return;}
+  const pre=id.startsWith(config.cls+'-')?config.cls:(id.includes('-')?id.split('-')[0]:'');
   if(pre&&pre!==config.cls&&!confirm(`代號 ${id} 的開頭和這台裝置的班級（${config.cls}）不同。\n請老師確認代號是否正確。確定要繼續嗎？`))return;
+  startRun(id);
+};
+const seatVal=()=>{const v=$('seat').value.normalize('NFKC').replace(/\s+/g,'');return /^\d{1,2}$/.test(v)&&+v>=1?+v:null;};
+$('seatNext').onclick=()=>{const v=seatVal();
+  if(!v){alert('請輸入你的座號，例如 7。');$('seat').focus();return;}
+  $('seatAsk').textContent=`你是 ${config.cls} 班 ${v} 號，對嗎？`;$('linkBox').hidden=true;$('linkConfirm').hidden=false;};
+$('seat').addEventListener('keydown',e=>{if(e.key==='Enter')$('seatNext').click();});
+$('seatNo').onclick=()=>{$('linkConfirm').hidden=true;$('linkBox').hidden=false;$('seat').value='';$('seat').focus();};
+$('seatYes').onclick=()=>{const v=seatVal();if(!v){$('seatNo').click();return;}startRun(`${config.cls}-${String(v).padStart(2,'0')}`);};
+function startRun(id){
   const mode=config.phase;
   const dup=mode==='learn'?myEV().some(e=>e.participant===id):myTESTS().some(t=>t.participant===id&&t.phase===mode);
   if(dup&&!confirm(`這台裝置已有代號 ${id} 的${PHASE_NAME[mode]}紀錄。確定是同一位同學要再做一次嗎？`))return;
@@ -1179,11 +3594,16 @@ const fmtMs=ms=>{if(!Number.isFinite(ms))return'—';const t=Math.round(ms/1000)
 const fmtT=ms=>Number.isFinite(ms)?new Date(ms).toLocaleString('zh-TW',{hour12:false}):'';
 const actMs=t=>{const v=Number(t.active_ms);return t.active_ms!==''&&t.active_ms!==undefined&&Number.isFinite(v)?v:Number(t.rt_ms);};
 function classGroupFallback(rows){const f={};rows.forEach(t=>{if(t.group==='A'||t.group==='B')f[t.class]=t.group;});return f;}
-const TEST_HEADS=['學生代號','班級','組別','階段','卷別','狀態','總題數','答對題數','答錯題數','未作答題數','成績','總作答時間','每題平均秒數','改答案次數','離開畫面次數','開始時間','結束時間'];
+const TEST_HEADS=['學生代號','班級','組別','階段','卷別','狀態','提醒','總題數','答對題數','答錯題數','未作答題數','成績','總作答時間','每題平均秒數','改答案次數','離開畫面次數','開始時間','結束時間'];
+// 同一班、同一個代號、同一階段出現不只一次作答，通常是學生打錯座號或中途重新開始
+function sessionCounts(rows){const m=new Map();rows.forEach(r=>{const k=[r.class,r.participant,r.phase||'learn'].join('|');if(!m.has(k))m.set(k,new Set());m.get(k).add(r.session);});
+  const c={};m.forEach((v,k)=>c[k]=v.size);return c;}
+function dupNote(cnt,cls,pid,phase){const n=cnt[[cls,pid,phase||'learn'].join('|')]||0;
+  return n>1?{提醒:`⚠ 座號重複：${phase&&phase!=='learn'?PHASE_NAME[phase]:'學習活動'}共 ${n} 次`,_dup:true}:{提醒:''};}
 function testSummary(){
   const rows=mergedTests(),fb=classGroupFallback(rows),by=new Map();
   rows.forEach(t=>{const k=t.participant+'|'+t.phase+'|'+t.session;if(!by.has(k))by.set(k,[]);by.get(k).push(t);});
-  const out=[];
+  const out=[],cnt=sessionCounts(rows);
   for(const a of by.values()){
     const t0=a[0],n=MOD().forms[t0.form].length,done=new Set(a.map(t=>t.item)).size,right=a.filter(t=>Number(t.correct)===1).length;
     const times=a.map(actMs).filter(Number.isFinite),sum=times.reduce((x,y)=>x+y,0);
@@ -1191,7 +3611,7 @@ function testSummary(){
     const start=firstRow?Date.parse(firstRow.timestamp)-(Number(firstRow.rt_ms)||0):NaN;
     const g=groupOf(t0.class,fb[t0.class]);
     out.push({學生代號:t0.participant,班級:t0.class,組別:GROUP_NAME[g]||'尚未分派',階段:PHASE_NAME[t0.phase],卷別:FORM_NAME[t0.form],
-      狀態:done>=n?'完成':`未完成（做了 ${done} 題）`,總題數:n,答對題數:right,答錯題數:done-right,未作答題數:n-done,
+      狀態:done>=n?'完成':`未完成（做了 ${done} 題）`,...dupNote(cnt,t0.class,t0.participant,t0.phase),總題數:n,答對題數:right,答錯題數:done-right,未作答題數:n-done,
       成績:(100*right/n).toFixed(1),總作答時間:fmtMs(sum),每題平均秒數:times.length?(sum/times.length/1000).toFixed(1):'—',
       改答案次數:a.reduce((x,t)=>x+(Number(t.changes)||0),0),離開畫面次數:a.reduce((x,t)=>x+(Number(t.away_count)||0),0),
       開始時間:fmtT(start),結束時間:fmtT(ends.length?Math.max(...ends):NaN),
@@ -1199,15 +3619,17 @@ function testSummary(){
   }
   return out.sort((x,y)=>x._k<y._k?-1:x._k>y._k?1:0);
 }
-const PP_HEADS=['學生代號','班級','組別','前測卷別','前測成績','後測卷別','後測成績','進步分數'];
+const PP_HEADS=['學生代號','班級','組別','前測卷別','前測成績','後測卷別','後測成績','進步分數','提醒'];
 function ppSummary(){
-  const rows=mergedTests(),fb=classGroupFallback(rows),{list}=administrations(rows),by=new Map();
+  const rows=mergedTests(),fb=classGroupFallback(rows),{list}=administrations(rows),by=new Map(),cnt=sessionCounts(rows);
   list.forEach(a=>{if(!by.has(a.participant))by.set(a.participant,{});by.get(a.participant)[a.phase]=a;});
   const out=[];
   for(const [pid,o] of by){const any=o.pre||o.post,g=groupOf(any.class,fb[any.class]);
     const d=o.pre&&o.post?o.post.score-o.pre.score:NaN;
+    const dups=['pre','post'].filter(ph=>(cnt[[any.class,pid,ph].join('|')]||0)>1).map(ph=>`${PHASE_NAME[ph]}有 ${cnt[[any.class,pid,ph].join('|')]} 次作答`);
     out.push({學生代號:pid,班級:any.class,組別:GROUP_NAME[g]||'尚未分派',前測卷別:o.pre?FORM_NAME[o.pre.form]:'—',前測成績:o.pre?o.pre.score.toFixed(1):'—',
       後測卷別:o.post?FORM_NAME[o.post.form]:'—',後測成績:o.post?o.post.score.toFixed(1):'—',進步分數:Number.isFinite(d)?(d>0?'+':'')+d.toFixed(1):'—',
+      提醒:dups.length?`⚠ 座號重複：${dups.join('、')}，已採用最早完成的一次`:'',_dup:dups.length>0,
       _g:g,_pre:o.pre?o.pre.score:NaN,_post:o.post?o.post.score:NaN,_d:d,_k:any.class+'|'+pid});}
   out.sort((x,y)=>x._k<y._k?-1:1);
   const avg=[];
@@ -1216,17 +3638,17 @@ function ppSummary(){
       進步分數:(mean(r.map(x=>x._d))>0?'+':'')+f1(mean(r.map(x=>x._d))),_avg:true});}
   return out.concat(avg);
 }
-const LEARN_HEADS=['學生代號','班級','組別','狀態','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','改答案次數','離開畫面次數','開始時間','結束時間'];
+const LEARN_HEADS=['學生代號','班級','組別','狀態','提醒','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','改答案次數','離開畫面次數','開始時間','結束時間'];
 function learnSummary(){
   const seen=new Set(),ev=[];
   for(const e of [...myEV(),...extraEvents]){const k=e.uid||[e.participant,e.session,e.event_index].join('|');if(seen.has(k))continue;seen.add(k);ev.push(e);}
   const by=new Map();ev.forEach(e=>{const k=e.participant+'|'+e.session;if(!by.has(k))by.set(k,[]);by.get(k).push(e);});
-  const n=MOD().learn.length,out=[];
+  const n=MOD().learn.length,out=[],cnt=sessionCounts(ev.map(e=>({...e,phase:'learn'})));
   for(const a of by.values()){
     const e0=a[0],nexts=a.filter(e=>e.code==='NEXT'),fin=new Set(a.filter(e=>e.code==='CA').map(e=>e.item)).size;
     const time=nexts.reduce((x,e)=>x+(Number(e.rt_ms)||0)-(Number(e.away_ms)||0),0);
     const ts=a.map(e=>Date.parse(e.timestamp)).filter(Number.isFinite);
-    out.push({學生代號:e0.participant,班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,總題數:n,
+    out.push({學生代號:e0.participant,班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,...dupNote(cnt,e0.class,e0.participant,'learn'),總題數:n,
       第一次就答對:a.filter(e=>e.code==='CA'&&Number(e.attempt)===1).length,最後答對:fin,最後仍答錯:Math.max(0,nexts.length-fin),
       答錯次數:a.filter(e=>e.code==='WA').length,總作答時間:fmtMs(time),每題平均秒數:nexts.length?(time/nexts.length/1000).toFixed(1):'—',
       旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
@@ -1235,22 +3657,25 @@ function learnSummary(){
   }
   return out.sort((x,y)=>x._k<y._k?-1:x._k>y._k?1:0);
 }
+const DUP_TIP='提醒「⚠ 座號重複」：同一班的同一個座號，在同一階段作答超過一次（整列以紅底標示）。常見原因是學生打錯座號，或中途重新開始。請老師對照施測紀錄表找出打錯的學生，再到 Google 試算表的 tests 或 events 工作表，篩選該次作答的 session，把 participant 改成正確的代號。';
 const SUM_GLOSS={
   test:['成績：答對題數 ÷ 總題數 × 100（滿分 100）。','答錯題數：有作答但選錯的題數；未作答題數：中途停止而沒有做到的題數。',
     '總作答時間：每題從看到題目到送出的時間加總，已扣除切換到其他畫面的時間；不含練習題。','改答案次數：送出前換選其他選項的次數，次數多代表比較猶豫。',
-    '離開畫面次數：作答中切換到其他 App 或關閉螢幕的次數。','狀態「未完成」的那一列不會被用在前後測對照和成效分析。','同一位學生同一階段若做了不只一次，每一次都會各列一行。'],
+    '離開畫面次數：作答中切換到其他 App 或關閉螢幕的次數。','狀態「未完成」的那一列不會被用在前後測對照和成效分析。','同一位學生同一階段若做了不只一次，每一次都會各列一行。',
+    DUP_TIP],
   pp:['只列出完整作答的測驗；同一位學生同一階段做了不只一次時，採用最早完成的那一次。','進步分數：後測成績減前測成績，正數代表進步。',
-    '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。'],
+    '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。',DUP_TIP],
   learn:['第一次就答對：第一次作答就選對的題數。','最後答對：兩次機會內有答對的題數；最後仍答錯：兩次都答錯的題數。',
     '答錯次數：所有答錯的次數加總（同一題錯兩次算 2 次）。','總作答時間：每題從出現到按「下一題」的時間加總，已扣除切換到其他畫面的時間，包含看回饋的時間。',
-    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','改答案次數、離開畫面次數：意思和測驗成績表相同。']};
+    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
 function sumData(){const k=$('sumKind').value;
   return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS,rows:learnSummary(),name:'學習活動表現'};}
 function refreshSummary(){
   const{heads,rows,name}=sumData(),real=rows.filter(r=>!r._avg);
-  $('sumStat').textContent=real.length?`【${MOD().name}】${name}：共 ${real.length} 列`:`【${MOD().name}】目前沒有${name}的資料。`;
+  const dupN=new Set(real.filter(r=>r._dup).map(r=>r.班級+'|'+r.學生代號)).size;
+  $('sumStat').textContent=real.length?`【${MOD().name}】${name}：共 ${real.length} 列${dupN?`。⚠ 有 ${dupN} 個座號重複作答，請老師確認是否有學生打錯座號（紅底的列）。`:'。'}`:`【${MOD().name}】目前沒有${name}的資料。`;
   table('sumTable',heads,rows.map(r=>heads.map(h=>r[h]??'')));
-  [...$('sumTable').rows].slice(1).forEach((tr,i)=>{if(rows[i]._avg)tr.className='avg';});
+  [...$('sumTable').rows].slice(1).forEach((tr,i)=>{if(rows[i]._avg)tr.className='avg';else if(rows[i]._dup)tr.className='dup';});
   $('sumGloss').replaceChildren(...SUM_GLOSS[$('sumKind').value].map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
 }
 function refreshAnalysis(){
@@ -1294,6 +3719,7 @@ function itemDesc(it){const t=itemType(it);
   if(t==='opp')return`${TYPE_NAME[t]}｜正方體`;
   if(t==='id')return`${TYPE_NAME[t]}｜${N_SOLID_NAME(it.netSolid)}`;
   if(t==='area')return`${TYPE_NAME[t]}｜${AREA_NAME[it.kind]}`;
+  if(t==='know')return`${TYPE_NAME[t]}｜${KNOW_NAME[it.fact.q]}${it.fact.solid?'｜'+N_SOLID_NAME(it.fact.solid):''}`;
   return`${TYPE_NAME[t]}｜${N_SOLID_NAME(it.solid)}`;}
 function refreshItemAnalysis(){
   const phase=$('iaPhase').value,form=$('iaForm').value;
@@ -1426,6 +3852,7 @@ function openAdmin(first){
   $('cfgNow').textContent=config?'這台裝置現在的'+cfgSummary(config):'';autoGroup();
   $('modName').textContent=MOD().name;
   extraTests=[];extraEvents=[];skippedOther=0;$('pairOut').replaceChildren();
+  lkRows=[];$('lkTable').replaceChildren();$('lkStat').textContent='';$('linkWarn').hidden=location.protocol!=='file:';
   $('syncUrl').value=SYNC.url||'';$('syncToken').value=SYNC.token||'';$('syncRead').value=SYNC.read||'';renderSync();
   refreshAdmin();show('admin');
 }
@@ -1439,14 +3866,14 @@ $('adminBtn').onclick=()=>{
 $('cfgInst').onchange=()=>{ // 切換面板中檢視的模組（按儲存才會改變學生畫面）
   adminInst=$('cfgInst').value;autoGroup();extraTests=[];extraEvents=[];skippedOther=0;$('pairOut').replaceChildren();$('modName').textContent=MOD().name;refreshAdmin();
 };
-function autoGroup(){const ver=MODULES[$('cfgInst').value].version,g=(classMaps[ver]||{})[$('cfgCls').value.trim()];
+function autoGroup(){const ver=MODULES[$('cfgInst').value].version,g=(classMaps[ver]||{})[normCls($('cfgCls').value)];
   const hint=$('cfgHint');
   if((g==='A'||g==='B')){if($('cfgPhase').value==='learn'&&$('cfgGroup').value!==g)$('cfgGroup').value=g;hint.textContent=`依配對分派結果，${$('cfgCls').value.trim()} 班為 ${g} 組。`;}
   else hint.textContent='';}
 ['cfgCls','cfgPhase'].forEach(id=>$(id).addEventListener('change',autoGroup));$('cfgCls').addEventListener('input',autoGroup);
 $('cfgSave').onclick=()=>{
-  const c={instrument:$('cfgInst').value,cls:$('cfgCls').value.trim(),phase:$('cfgPhase').value,group:$('cfgGroup').value,form:$('cfgForm').value,pin:$('cfgPin').value.trim()};
-  if(!/^[A-Za-z0-9_-]{1,20}$/.test(c.cls)){alert('班級代碼請用英文、數字或連字號。');return;}
+  const c={instrument:$('cfgInst').value,cls:normCls($('cfgCls').value),phase:$('cfgPhase').value,group:$('cfgGroup').value,form:$('cfgForm').value,pin:$('cfgPin').value.trim()};
+  if(!CLS_RE.test(c.cls)){alert('班級代碼可以用中文、英文或數字（例如 601、六甲），不能有空格或符號，最多 20 個字。');return;}
   if(c.phase==='learn'&&c.group==='U'){alert('學習活動階段必須指定 A 或 B 組。');return;}
   if(c.pin.length<4){alert('教師碼至少 4 個字元。');return;}
   const ver=MODULES[c.instrument].version;
@@ -1521,6 +3948,48 @@ $('syncLoad').onclick=async()=>{
   catch(e){alert('載入失敗：'+((e&&e.message)||e));}
 };
 
+/* ---------- 線上施測連結 ---------- */
+function knownPreForm(cls){const v=MOD().version,k=(classForms[v]||{})[cls];if(k)return k;
+  const r=mergedTests().find(t=>t.class===cls&&t.phase==='pre');return r?r.form:'';}
+let lkRows=[];
+function renderLinks(){
+  const phase=$('lkPhase').value,m=MOD();
+  table('lkTable',['班級','前測卷別','這個連結使用','連結','',''],lkRows.map((r,i)=>{
+    const sel=document.createElement('select');
+    if(!r.form){const o=document.createElement('option');o.value='';o.textContent='請選擇';sel.append(o);}
+    [['F1','甲卷'],['F2','乙卷']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);});
+    sel.value=r.form;
+    sel.onchange=()=>{r.form=sel.value;if(phase==='pre'&&r.form){const v=m.version;classForms[v]=classForms[v]||{};classForms[v][r.cls]=r.form;LS.set('sp.classforms',classForms);}renderLinks();};
+    const use=r.form?(phase==='pre'?r.form:otherForm(r.form)):'';
+    r.url=use?makeLink({m:m.key,c:r.cls,p:phase,f:use}):'';
+    const inp=document.createElement('input');inp.readOnly=true;inp.value=r.url||'請先選擇前測卷別';inp.onclick=()=>inp.select();
+    const cp=document.createElement('button');cp.type='button';cp.className='ghost';cp.textContent='複製';cp.disabled=!r.url;
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);}catch(e){inp.select();try{document.execCommand('copy');}catch(_){}}cp.textContent='已複製';setTimeout(()=>cp.textContent='複製',1500);};
+    const qr=document.createElement('button');qr.type='button';qr.textContent='顯示 QR code';qr.disabled=!r.url;
+    qr.onclick=()=>showQR(`${r.cls} 班｜${m.name}${PHASE_NAME[phase]}`,r.url);
+    return[r.cls,sel,use?`${PHASE_NAME[phase]}｜${FORM_NAME[use]}`:'—',inp,cp,qr];}));
+  const f=lkRows.filter(r=>r.form);
+  $('lkStat').textContent=lkRows.length?`【${m.name}｜${PHASE_NAME[phase]}】已產生 ${f.length} 個連結${lkRows.length>f.length?`，還有 ${lkRows.length-f.length} 班需要選擇前測卷別`:''}。`:'';
+}
+$('lkMake').onclick=()=>{
+  if(location.protocol==='file:'){$('linkWarn').hidden=false;alert('目前是直接打開檔案，產生的連結學生無法使用。請用 GitHub 網址打開工具，再產生連結。');return;}
+  const cls=[...new Set($('lkClasses').value.normalize('NFKC').split(/[\s,，、;；]+/).map(normCls).filter(Boolean))];
+  const bad=cls.filter(c=>!CLS_RE.test(c));
+  if(!cls.length){alert('請輸入班級代碼，例如 501, 502。');return;}
+  if(bad.length){alert(`班級代碼只能用中文、英文或數字，不能有符號：${bad.join('、')}`);return;}
+  const phase=$('lkPhase').value,v=MOD().version;
+  lkRows=cls.map((c,i)=>({cls:c,form:phase==='pre'?(knownPreForm(c)||(i%2?'F2':'F1')):knownPreForm(c)}));
+  if(phase==='pre'){classForms[v]=classForms[v]||{};lkRows.forEach(r=>classForms[v][r.cls]=r.form);LS.set('sp.classforms',classForms);}
+  renderLinks();
+};
+$('lkPhase').onchange=()=>{if(lkRows.length)$('lkMake').click();};
+function showQR(title,url){
+  const q=qrcode(0,'M');q.addData(url);q.make();
+  $('qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:4,scalable:true});
+  $('qrTitle').textContent=title;$('qrUrl').textContent=url;$('qrBox').hidden=false;}
+$('qrClose').onclick=()=>{$('qrBox').hidden=true;};
+$('qrBox').onclick=e=>{if(e.target.id==='qrBox')$('qrBox').hidden=true;};
+
 /* ---------- 施測說明 ---------- */
 function openGuide(){
   const c=config,m=MOD();
@@ -1542,6 +4011,7 @@ $('guidePrint').onclick=()=>window.print();
 initGL();
 renderSync();doSync();
 if(!glOK||typeof THREE==='undefined')show('glFail');
+else if(LINK&&LINK.bad)show('linkBad');
 else if(!config)openAdmin(true);
 else openWelcome();
 
