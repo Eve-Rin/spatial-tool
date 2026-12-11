@@ -42,6 +42,10 @@ header small{color:var(--muted);font-size:14px}
 .credit{max-width:1060px;margin:-28px auto 0;padding:0 16px 28px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 #syncDot:empty{display:none}
 #syncDot.pending{color:#8a5a00;font-weight:700}#syncDot.err{color:var(--bad);font-weight:700}#syncDot.ok{color:var(--ok)}
+.sumwrap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.sumwrap th{position:sticky;top:0;z-index:1}
+#sumTable tr.avg td{background:var(--yellow-soft);font-weight:700}
+.gloss{border-top:0;padding:0}.gloss summary{font-size:16px}.gloss li{margin:4px 0;font-size:15px}
 @media print{
   body{background:#fff;font-size:13px}
   header,section:not(#guide),.noprint{display:none!important}
@@ -215,15 +219,29 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
     <button id="syncSave" type="button">儲存並測試連線</button>
     <button id="syncNow" type="button" class="ghost">立即上傳</button>
     <button id="syncAll" type="button" class="ghost">補傳本機所有資料</button>
-    <button id="syncLoad" type="button" class="ghost">從試算表載入測驗資料</button>
+    <button id="syncLoad" type="button" class="ghost">從試算表載入資料</button>
     <p id="syncStat" class="modeline"></p>
+  </details>
+
+  <details open>
+    <summary>成績總表</summary>
+    <p class="small">把逐筆的作答紀錄整理成一位學生一列。包含這台裝置的資料，以及從試算表載入或從檔案加入的資料。</p>
+    <label>表格 <select id="sumKind">
+      <option value="test">測驗成績（前測、後測）</option>
+      <option value="pp">前後測對照</option>
+      <option value="learn">學習活動表現</option>
+    </select></label>
+    <button id="sumExport" type="button">匯出這張表（可用 Excel 開啟）</button>
+    <p id="sumStat" class="modeline"></p>
+    <div class="scroll sumwrap"><table id="sumTable"></table></div>
+    <details class="gloss"><summary>欄位說明</summary><ul id="sumGloss"></ul></details>
   </details>
 
   <details>
     <summary>測驗合併與分析</summary>
     <p class="small">本機的測驗資料會自動納入；其他裝置匯出的「測驗逐題 CSV」可一次選多個檔案加入。重複的紀錄會自動去除。同一位學生同一階段若有多次完整作答，採用最早的一次。</p>
     <label>加入其他裝置的檔案 <input type="file" id="mergeFiles" accept=".csv" multiple></label>
-    <p class="small">有設定雲端同步時，可直接按上方「從試算表載入測驗資料」，不需要逐台匯出。</p>
+    <p class="small">有設定雲端同步時，可直接按上方「從試算表載入資料」，不需要逐台匯出。</p>
     <button id="mergeReset" type="button" class="ghost">只保留本機資料</button>
     <p id="mergeStat"></p>
     <h3>班級與組別</h3>
@@ -415,7 +433,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-0.6.1';
+const TOOL_VERSION='spatial-0.6.3';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -666,7 +684,7 @@ const TEST_FORMS={"F1":[{"id":"F1-01","cubes":[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[
 const NET={"version":"net-2","practice":{"type":"fold","prompt":"練習：哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NP01","answer":2},"learn":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":6,"baseN":6,"outerN":6,"outerAt":4,"s":1,"h":1.6},"netSolid":{"family":"prism","n":6,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":6,"s":1}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"cylinder","r":0.6,"h":1.6}}],"id":"NL01","answer":2},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"fan","baseAt":4},"netSolid":{"family":"pyramid","n":5,"s":1},"options":[{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"cone","r":0.6,"l":1.5}}],"id":"NL02","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]}],"id":"NL03","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":0,"w":2,"h":2},{"x":4,"y":0,"w":1,"h":2},{"x":5,"y":0,"w":2,"h":2},{"x":1,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":2},{"x":3,"y":1,"w":1,"h":2},{"x":4,"y":1,"w":2,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":4,"y":3,"w":2,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":4,"y":2,"w":2,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2},{"x":4,"y":4,"w":2,"h":1}]}],"id":"NL04","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}],"labels":["D","C","E","A","★","B"],"star":4,"options":[{"text":"B"},{"text":"A"},{"text":"D"},{"text":"E"}],"id":"NL05","answer":3},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","E","D","A","★","B"],"star":4,"options":[{"text":"D"},{"text":"E"},{"text":"B"},{"text":"C"}],"id":"NL06","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角柱？","solid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":4,"baseN":3,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[0,2],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":3,"baseN":4,"s":1,"h":1.6,"top":[0],"bottom":[0]}}],"id":"NL07","answer":1},{"type":"pick","prompt":"哪一張展開圖可以折成這個四角錐？","solid":{"family":"pyramid","n":4,"s":1},"options":[{"net":{"family":"pyramid","baseN":4,"tris":3,"s":1,"t":1.118033988749895,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":1}},{"net":{"family":"pyramid","baseN":5,"tris":5,"s":1,"t":1.2139220723547204,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":0.30000000000000004,"layout":"star"}}],"id":"NL08","answer":2},{"type":"area","kind":"cuboid","prompt":"長 2 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0]],"dims":[2,2,1],"options":[{"value":8},{"value":4},{"value":20},{"value":16}],"id":"NL09","answer":4},{"type":"area","kind":"cut","prompt":"把邊長 2 公分的正方體切成兩個一樣大的長方體（如圖），兩塊的表面積合起來是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,0,2],[0,1,2],[1,0,2],[1,1,2]],"side":2,"options":[{"value":24},{"value":28},{"value":32},{"value":48}],"id":"NL10","answer":3}],"F1":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"radial","n":3,"baseN":3,"outerN":3,"outerAt":1,"s":1,"h":1.6},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}}],"id":"NA-01","answer":4},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NA-02","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[2.710851801471892],"bottom":[1.2343266065534049],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}}],"id":"NA-03","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"},"netSolid":{"family":"cone","r":0.6,"l":1.5},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NA-04","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]}],"id":"NA-05","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]}],"id":"NA-06","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":4,"w":1,"h":2},{"x":2,"y":3,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":2},{"x":1,"y":1,"w":1,"h":2},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":2}]},{"rects":[{"x":1,"y":4,"w":1,"h":2},{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":3,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":2},{"x":2,"y":1,"w":1,"h":2},{"x":0,"y":1,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":4,"w":2,"h":1}]},{"rects":[{"x":1,"y":5,"w":1,"h":2},{"x":1,"y":4,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":2},{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NA-07","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":2,"h":3}]},{"rects":[{"x":6,"y":4,"w":2,"h":1},{"x":6,"y":1,"w":2,"h":3},{"x":3,"y":4,"w":3,"h":1},{"x":6,"y":0,"w":2,"h":1},{"x":3,"y":5,"w":3,"h":2},{"x":0,"y":4,"w":3,"h":1}]},{"rects":[{"x":3,"y":4,"w":2,"h":1},{"x":3,"y":1,"w":2,"h":3},{"x":0,"y":4,"w":3,"h":1},{"x":3,"y":0,"w":2,"h":1},{"x":5,"y":0,"w":3,"h":1},{"x":0,"y":5,"w":3,"h":2}]}],"id":"NA-08","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1}],"labels":["★","D","E","C","B","A"],"star":0,"options":[{"text":"C"},{"text":"A"},{"text":"E"},{"text":"B"}],"id":"NA-09","answer":2},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["C","D","A","★","B","E"],"star":3,"options":[{"text":"C"},{"text":"B"},{"text":"E"},{"text":"D"}],"id":"NA-10","answer":1},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":0,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":4,"y":1,"w":1,"h":1}],"labels":["C","B","D","A","★","E"],"star":4,"options":[{"text":"C"},{"text":"A"},{"text":"B"},{"text":"D"}],"id":"NA-11","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":2,"h":1}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":0,"w":1,"h":2}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":1,"h":1}]},{"rects":[{"x":2,"y":2,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":2},{"x":3,"y":2,"w":2,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":5,"y":2,"w":1,"h":2},{"x":5,"y":4,"w":1,"h":2}]}],"id":"NA-12","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"radial","n":4,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":6,"outerAt":1,"s":1,"h":1.6}},{"net":{"family":"prism","layout":"radial","n":5,"baseN":5,"outerN":5,"outerAt":1,"s":1,"h":1.6}}],"id":"NA-13","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}}],"id":"NA-14","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓柱？","solid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[0.7539822368615504,3.0159289474462017],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[1.1859146825098763],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[2.479429267571818],"bottom":[2.0165613462995036],"side":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":["L","R"],"top":[],"bottom":[]}}],"id":"NA-15","answer":3},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NA-16","answer":1},{"type":"area","kind":"cuboid","prompt":"長 3 公分、寬 2 公分、高 1 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":11},{"value":6},{"value":22},{"value":24}],"id":"NA-17","answer":3},{"type":"area","kind":"face","prompt":"這個正方體，一個面的面積是 4 平方公分。它的表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],"face":4,"side":2,"options":[{"value":24},{"value":16},{"value":12},{"value":8}],"id":"NA-18","answer":1},{"type":"area","kind":"glue","prompt":"把兩個邊長 1 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[1,0,0]],"dims":[2,1,1],"side":1,"options":[{"value":12},{"value":10},{"value":11},{"value":2}],"id":"NA-19","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 3 公分、寬 2 公分、高 1 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[2,0,0],[2,1,0]],"dims":[3,2,1],"options":[{"value":22},{"value":10},{"value":6},{"value":16}],"id":"NA-20","answer":4}],"F2":[{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"prism","layout":"strip","n":3,"baseN":3,"s":1,"h":1.6,"top":[1],"bottom":[1]},"netSolid":{"family":"prism","n":3,"s":1,"h":1.6},"options":[{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"prism","n":3,"s":1,"h":1.6}}],"id":"NB-01","answer":4},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"star"},"netSolid":{"family":"pyramid","n":4,"s":1},"options":[{"solid":{"family":"prism","n":3,"s":1,"h":1.6}},{"solid":{"family":"pyramid","n":3,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}},{"solid":{"family":"pyramid","n":5,"s":1}}],"id":"NB-02","answer":3},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[1.5068766653358578],"bottom":[1.907025868130487],"side":[]},"netSolid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"prism","n":6,"s":1,"h":1.6}},{"solid":{"family":"prism","n":5,"s":1,"h":1.6}}],"id":"NB-03","answer":1},{"type":"id","prompt":"這張展開圖可以折成哪一個立體？","net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"},"netSolid":{"family":"cone","r":0.6,"l":1.5},"options":[{"solid":{"family":"cylinder","r":0.6,"h":1.6}},{"solid":{"family":"cone","r":0.6,"l":1.5}},{"solid":{"family":"pyramid","n":5,"s":1}},{"solid":{"family":"pyramid","n":4,"s":1}}],"id":"NB-04","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":0,"y":3,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1}]},{"rects":[{"x":1,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1}]}],"id":"NB-05","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個正方體？","dims":[1,1,1],"options":[{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}]},{"rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":1,"h":1}]},{"rects":[{"x":0,"y":0,"w":1,"h":1},{"x":1,"y":0,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}]}],"id":"NB-06","answer":1},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,1,1],"options":[{"rects":[{"x":2,"y":2,"w":2,"h":1},{"x":4,"y":2,"w":1,"h":1},{"x":2,"y":3,"w":2,"h":1},{"x":2,"y":4,"w":2,"h":1},{"x":4,"y":0,"w":1,"h":2},{"x":0,"y":2,"w":2,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":1,"y":4,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":1,"y":2,"w":2,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":2,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1},{"x":1,"y":3,"w":2,"h":1},{"x":3,"y":0,"w":1,"h":2},{"x":0,"y":0,"w":1,"h":2}]}],"id":"NB-07","answer":2},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[3,2,1],"options":[{"rects":[{"x":5,"y":2,"w":2,"h":3},{"x":5,"y":1,"w":2,"h":1},{"x":7,"y":2,"w":1,"h":3},{"x":2,"y":1,"w":3,"h":1},{"x":0,"y":1,"w":2,"h":1},{"x":5,"y":0,"w":2,"h":1}]},{"rects":[{"x":5,"y":1,"w":2,"h":3},{"x":5,"y":0,"w":2,"h":1},{"x":7,"y":1,"w":1,"h":3},{"x":2,"y":0,"w":3,"h":1},{"x":0,"y":0,"w":2,"h":1},{"x":0,"y":1,"w":2,"h":3}]},{"rects":[{"x":4,"y":4,"w":2,"h":3},{"x":4,"y":3,"w":2,"h":1},{"x":6,"y":4,"w":1,"h":3},{"x":4,"y":0,"w":2,"h":3},{"x":1,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":1,"h":2}]},{"rects":[{"x":5,"y":4,"w":2,"h":3},{"x":5,"y":3,"w":2,"h":1},{"x":7,"y":4,"w":1,"h":3},{"x":5,"y":0,"w":2,"h":3},{"x":2,"y":3,"w":3,"h":1},{"x":0,"y":3,"w":2,"h":1}]}],"id":"NB-08","answer":4},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":2,"y":2,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":2,"w":1,"h":1}],"labels":["C","D","E","B","A","★"],"star":5,"options":[{"text":"E"},{"text":"C"},{"text":"A"},{"text":"D"}],"id":"NB-09","answer":2},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":2,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":2,"y":0,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1},{"x":0,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1}],"labels":["D","C","A","E","B","★"],"star":5,"options":[{"text":"A"},{"text":"B"},{"text":"D"},{"text":"C"}],"id":"NB-10","answer":1},{"type":"opp","prompt":"把展開圖折成正方體後，哪一面在 ★ 的對面？","rects":[{"x":0,"y":1,"w":1,"h":1},{"x":1,"y":1,"w":1,"h":1},{"x":0,"y":2,"w":1,"h":1},{"x":0,"y":0,"w":1,"h":1},{"x":2,"y":1,"w":1,"h":1},{"x":3,"y":1,"w":1,"h":1}],"labels":["★","B","E","A","C","D"],"star":0,"options":[{"text":"E"},{"text":"B"},{"text":"C"},{"text":"D"}],"id":"NB-11","answer":3},{"type":"fold","prompt":"哪一張展開圖可以折成這個長方體？","dims":[2,2,1],"options":[{"rects":[{"x":2,"y":2,"w":2,"h":2},{"x":2,"y":4,"w":2,"h":1},{"x":4,"y":2,"w":1,"h":2},{"x":4,"y":0,"w":1,"h":2},{"x":2,"y":5,"w":2,"h":2},{"x":0,"y":2,"w":2,"h":1}]},{"rects":[{"x":0,"y":2,"w":2,"h":2},{"x":0,"y":4,"w":2,"h":1},{"x":2,"y":2,"w":1,"h":2},{"x":2,"y":0,"w":1,"h":2},{"x":0,"y":5,"w":2,"h":2},{"x":3,"y":2,"w":1,"h":2}]},{"rects":[{"x":1,"y":1,"w":2,"h":2},{"x":1,"y":3,"w":2,"h":1},{"x":0,"y":1,"w":1,"h":2},{"x":3,"y":1,"w":1,"h":2},{"x":1,"y":4,"w":2,"h":2},{"x":3,"y":0,"w":1,"h":1}]},{"rects":[{"x":1,"y":2,"w":2,"h":2},{"x":1,"y":4,"w":2,"h":1},{"x":0,"y":2,"w":1,"h":2},{"x":3,"y":2,"w":1,"h":2},{"x":3,"y":0,"w":1,"h":2},{"x":1,"y":5,"w":2,"h":2}]}],"id":"NB-12","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個五角柱？","solid":{"family":"prism","n":5,"s":1,"h":1.6},"options":[{"net":{"family":"prism","layout":"strip","n":4,"baseN":5,"s":1,"h":1.6,"top":[0],"bottom":[0]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[0,4],"bottom":[]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":6,"s":1,"h":1.6,"top":[0],"bottom":[1]}},{"net":{"family":"prism","layout":"strip","n":5,"baseN":5,"s":1,"h":1.6,"top":[1],"bottom":[4]}}],"id":"NB-13","answer":4},{"type":"pick","prompt":"哪一張展開圖可以折成這個三角錐？","solid":{"family":"pyramid","n":3,"s":1},"options":[{"net":{"family":"pyramid","baseN":3,"tris":2,"s":1,"t":1.0408329997330665,"layout":"star"}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":1.0408329997330665,"layout":"fan","baseAt":1}},{"net":{"family":"pyramid","baseN":4,"tris":4,"s":1,"t":1.118033988749895,"layout":"fan","baseAt":0}},{"net":{"family":"pyramid","baseN":3,"tris":3,"s":1,"t":0.17320508075688779,"layout":"star"}}],"id":"NB-14","answer":2},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓柱？","solid":{"family":"cylinder","r":0.6,"h":1.6},"options":[{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[0.7539822368615504,3.0159289474462017],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":[],"top":[1.5077148196138335],"bottom":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"top":[1.5394315091161161],"bottom":[2.4895144468024144],"side":[]}},{"net":{"family":"cylinder","w":3.7699111843077517,"h":1.6,"cr":0.6,"side":["L","R"],"top":[],"bottom":[]}}],"id":"NB-15","answer":3},{"type":"pick","prompt":"哪一張展開圖可以折成這個圓錐？","solid":{"family":"cone","r":0.6,"l":1.5},"options":[{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"side"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"none"}},{"net":{"family":"cone","l":1.5,"cr":0.6,"theta":144,"circleAt":"arc2"}}],"id":"NB-16","answer":1},{"type":"area","kind":"cuboid","prompt":"長 4 公分、寬 1 公分、高 2 公分的長方體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[1,0,0],[1,0,1],[2,0,0],[2,0,1],[3,0,0],[3,0,1]],"dims":[4,1,2],"options":[{"value":14},{"value":8},{"value":28},{"value":12}],"id":"NB-17","answer":3},{"type":"area","kind":"face","prompt":"這個正方體，一個面的面積是 9 平方公分。它的表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,0,2],[0,1,0],[0,1,1],[0,1,2],[0,2,0],[0,2,1],[0,2,2],[1,0,0],[1,0,1],[1,0,2],[1,1,0],[1,1,1],[1,1,2],[1,2,0],[1,2,1],[1,2,2],[2,0,0],[2,0,1],[2,0,2],[2,1,0],[2,1,1],[2,1,2],[2,2,0],[2,2,1],[2,2,2]],"face":9,"side":3,"options":[{"value":54},{"value":36},{"value":27},{"value":15}],"id":"NB-18","answer":1},{"type":"area","kind":"glue","prompt":"把兩個邊長 2 公分的正方體黏在一起（如圖），黏好後的形體，表面積是多少平方公分？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1],[2,0,0],[2,0,1],[2,1,0],[2,1,1],[3,0,0],[3,0,1],[3,1,0],[3,1,1]],"dims":[4,2,2],"side":2,"options":[{"value":48},{"value":40},{"value":44},{"value":16}],"id":"NB-19","answer":2},{"type":"area","kind":"open","prompt":"做一個沒有蓋子的長方體盒子，長 2 公分、寬 2 公分、高 2 公分，至少需要多少平方公分的紙板？","cubes":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],"dims":[2,2,2],"options":[{"value":24},{"value":16},{"value":8},{"value":20}],"id":"NB-20","answer":4}]};
 const MODULES={
   ortho:{key:'ortho',version:'ortho-1',name:'三視圖積木',practice:PRACTICE_ITEM,learn:ITEMS,forms:TEST_FORMS,
-    intro:'每一題會給你積木的上視圖、前視圖和右視圖。請從四個積木中，選出和三張圖都相符的那一個。積木底板的紅色邊是積木的前面。'},
+    intro:'每一題會給你積木的前視圖、上視圖和右視圖。請從四個積木中，選出和三張圖都相符的那一個。積木底板的紅色邊是積木的前面。'},
   net:{key:'net',version:NET.version,name:'幾何展開圖',practice:NET.practice,learn:NET.learn,forms:{F1:NET.F1,F2:NET.F2},
     intro:'題目會出現立體或展開圖。請想一想展開圖折起來會變成什麼樣子，從四個選項中選出正確的一個。'}
 };
@@ -865,13 +883,28 @@ function solidGeo(s){
   if(s.family==='cylinder')return{geo:new THREE.CylinderGeometry(s.r,s.r,s.h,48,1),flat:false,rad:Math.hypot(s.r,s.h/2)};
   if(s.family==='cone'){const H=Math.sqrt(s.l*s.l-s.r*s.r);return{geo:new THREE.ConeGeometry(s.r,H,48,1),flat:false,rad:Math.hypot(s.r,H/2)};}
 }
+// 無蓋長方體盒子：底面加四個側面，沒有上蓋；面上畫單位格線方便數面積
+function addOpenBox(g,D){
+  const[a,b,c]=D,t=0.08;
+  const parts=[[a,t,b,0,-c/2+t/2,0],[a,c,t,0,0,b/2-t/2],[a,c,t,0,0,-b/2+t/2],[t,c,b-2*t,a/2-t/2,0,0],[t,c,b-2*t,-a/2+t/2,0,0]];
+  for(const[w,h,d,x,y,z] of parts){const geo=new THREE.BoxGeometry(w,h,d),eg=new THREE.EdgesGeometry(geo);g.extras.push(geo,eg);
+    const m=new THREE.Mesh(geo,cubeMat),e=new THREE.LineSegments(eg,edgeMat);m.position.set(x,y,z);e.position.set(x,y,z);g.root.add(m,e);}
+  const P=[],o=0.006,L=(x1,y1,z1,x2,y2,z2)=>P.push(x1,y1,z1,x2,y2,z2);
+  const yb=-c/2+t+o;
+  for(let i=1;i<a;i++){const x=-a/2+i;L(x,yb,-b/2+t,x,yb,b/2-t);L(x,-c/2,b/2+o,x,c/2,b/2+o);L(x,-c/2,-b/2-o,x,c/2,-b/2-o);L(x,-c/2-o,-b/2,x,-c/2-o,b/2);}
+  for(let j=1;j<b;j++){const z=-b/2+j;L(-a/2+t,yb,z,a/2-t,yb,z);L(a/2+o,-c/2,z,a/2+o,c/2,z);L(-a/2-o,-c/2,z,-a/2-o,c/2,z);L(-a/2,-c/2-o,z,a/2,-c/2-o,z);}
+  for(let k=1;k<c;k++){const y=-c/2+k;L(-a/2,y,b/2+o,a/2,y,b/2+o);L(-a/2,y,-b/2-o,a/2,y,-b/2-o);L(a/2+o,y,-b/2,a/2+o,y,b/2);L(-a/2-o,y,-b/2,-a/2-o,y,b/2);}
+  if(P.length){const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.extras.push(gg);g.root.add(new THREE.LineSegments(gg,edgeMat));}
+}
 const boxCubes=D=>{const c=[];for(let x=0;x<D[0];x++)for(let y=0;y<D[1];y++)for(let z=0;z<D[2];z++)c.push([x,y,z]);return c;};
 function specRadius(spec){
   if(spec.kind==='cubes'){const c=spec.cubes;return Math.hypot(Math.max(...c.map(p=>p[0]))+1,Math.max(...c.map(p=>p[1]))+1,Math.max(...c.map(p=>p[2]))+1)/2;}
+  if(spec.kind==='openbox')return Math.hypot(...spec.dims)/2;
   return solidGeo(spec.solid).rad;}
 function setModel(g,spec,half){
   clearModel(g);
   if(spec.kind==='cubes')addCubes(g,spec.cubes,spec.plate);
+  else if(spec.kind==='openbox')addOpenBox(g,spec.dims);
   else{const{geo,flat}=solidGeo(spec.solid),eg=new THREE.EdgesGeometry(geo,25);g.extras.push(geo,eg);
     const m=new THREE.Mesh(geo,flat?solidFlat:solidSmooth),e=new THREE.LineSegments(eg,edgeMat);
     m.rotation.y=e.rotation.y=0.35;g.root.add(m,e);}
@@ -945,7 +978,7 @@ function renderItem(it){
   let stim3d=null,optSpecs;
   if(type==='O'){
     views.hidden=false;
-    views.append(viewBox('上視圖',it.views.top,'下方是前面'),viewBox('前視圖',it.views.front),viewBox('右視圖',it.views.right,'左邊是前面'));
+    views.append(viewBox('前視圖',it.views.front),viewBox('上視圖',it.views.top),viewBox('右視圖',it.views.right));
     optSpecs=it.options.map(o=>({kind:'cubes',cubes:o.cubes,plate:true}));
   }else if(type==='fold'){
     stim3d={kind:'cubes',cubes:boxCubes(it.dims),plate:false};
@@ -961,7 +994,7 @@ function renderItem(it){
     stim3d={kind:'solid',solid:it.solid};
     optSpecs=it.options.map(o=>({kind:'svg',el:()=>netSvg(o.net)}));
   }else if(type==='area'){
-    stim3d={kind:'cubes',cubes:it.cubes,plate:false};
+    stim3d=it.kind==='open'?{kind:'openbox',dims:it.dims}:{kind:'cubes',cubes:it.cubes,plate:false};
     optSpecs=it.options.map(o=>({kind:'svg',el:()=>labelSvg(String(o.value))}));
   }
   if(stim3d){SGL.card.hidden=false;SGL.card.classList.toggle('rot',canRotate());SGL.reset.hidden=!canRotate();
@@ -1139,6 +1172,87 @@ function administrations(rows){
   return{list:[...best.values()],incomplete,extra};
 }
 function groupOf(cls,fallback){const g=classMap()[cls];return g==='A'||g==='B'?g:(fallback==='A'||fallback==='B'?fallback:'');}
+/* ---------- 成績總表 ---------- */
+let extraEvents=[];
+const GROUP_NAME={A:'A 對照組',B:'B 實驗組'};
+const fmtMs=ms=>{if(!Number.isFinite(ms))return'—';const t=Math.round(ms/1000);return`${Math.floor(t/60)} 分 ${String(t%60).padStart(2,'0')} 秒`;};
+const fmtT=ms=>Number.isFinite(ms)?new Date(ms).toLocaleString('zh-TW',{hour12:false}):'';
+const actMs=t=>{const v=Number(t.active_ms);return t.active_ms!==''&&t.active_ms!==undefined&&Number.isFinite(v)?v:Number(t.rt_ms);};
+function classGroupFallback(rows){const f={};rows.forEach(t=>{if(t.group==='A'||t.group==='B')f[t.class]=t.group;});return f;}
+const TEST_HEADS=['學生代號','班級','組別','階段','卷別','狀態','總題數','答對題數','答錯題數','未作答題數','成績','總作答時間','每題平均秒數','改答案次數','離開畫面次數','開始時間','結束時間'];
+function testSummary(){
+  const rows=mergedTests(),fb=classGroupFallback(rows),by=new Map();
+  rows.forEach(t=>{const k=t.participant+'|'+t.phase+'|'+t.session;if(!by.has(k))by.set(k,[]);by.get(k).push(t);});
+  const out=[];
+  for(const a of by.values()){
+    const t0=a[0],n=MOD().forms[t0.form].length,done=new Set(a.map(t=>t.item)).size,right=a.filter(t=>Number(t.correct)===1).length;
+    const times=a.map(actMs).filter(Number.isFinite),sum=times.reduce((x,y)=>x+y,0);
+    const ends=a.map(t=>Date.parse(t.timestamp)).filter(Number.isFinite),firstRow=a.reduce((m,t)=>!m||t.timestamp<m.timestamp?t:m,null);
+    const start=firstRow?Date.parse(firstRow.timestamp)-(Number(firstRow.rt_ms)||0):NaN;
+    const g=groupOf(t0.class,fb[t0.class]);
+    out.push({學生代號:t0.participant,班級:t0.class,組別:GROUP_NAME[g]||'尚未分派',階段:PHASE_NAME[t0.phase],卷別:FORM_NAME[t0.form],
+      狀態:done>=n?'完成':`未完成（做了 ${done} 題）`,總題數:n,答對題數:right,答錯題數:done-right,未作答題數:n-done,
+      成績:(100*right/n).toFixed(1),總作答時間:fmtMs(sum),每題平均秒數:times.length?(sum/times.length/1000).toFixed(1):'—',
+      改答案次數:a.reduce((x,t)=>x+(Number(t.changes)||0),0),離開畫面次數:a.reduce((x,t)=>x+(Number(t.away_count)||0),0),
+      開始時間:fmtT(start),結束時間:fmtT(ends.length?Math.max(...ends):NaN),
+      _k:(t0.phase==='pre'?'1':'2')+t0.class+'|'+t0.participant+'|'+(firstRow?firstRow.timestamp:'')});
+  }
+  return out.sort((x,y)=>x._k<y._k?-1:x._k>y._k?1:0);
+}
+const PP_HEADS=['學生代號','班級','組別','前測卷別','前測成績','後測卷別','後測成績','進步分數'];
+function ppSummary(){
+  const rows=mergedTests(),fb=classGroupFallback(rows),{list}=administrations(rows),by=new Map();
+  list.forEach(a=>{if(!by.has(a.participant))by.set(a.participant,{});by.get(a.participant)[a.phase]=a;});
+  const out=[];
+  for(const [pid,o] of by){const any=o.pre||o.post,g=groupOf(any.class,fb[any.class]);
+    const d=o.pre&&o.post?o.post.score-o.pre.score:NaN;
+    out.push({學生代號:pid,班級:any.class,組別:GROUP_NAME[g]||'尚未分派',前測卷別:o.pre?FORM_NAME[o.pre.form]:'—',前測成績:o.pre?o.pre.score.toFixed(1):'—',
+      後測卷別:o.post?FORM_NAME[o.post.form]:'—',後測成績:o.post?o.post.score.toFixed(1):'—',進步分數:Number.isFinite(d)?(d>0?'+':'')+d.toFixed(1):'—',
+      _g:g,_pre:o.pre?o.pre.score:NaN,_post:o.post?o.post.score:NaN,_d:d,_k:any.class+'|'+pid});}
+  out.sort((x,y)=>x._k<y._k?-1:1);
+  const avg=[];
+  for(const g of ['A','B']){const r=out.filter(x=>x._g===g&&Number.isFinite(x._d));if(!r.length)continue;
+    avg.push({學生代號:`${GROUP_NAME[g]}平均（${r.length} 人）`,班級:'',組別:'',前測卷別:'',前測成績:f1(mean(r.map(x=>x._pre))),後測卷別:'',後測成績:f1(mean(r.map(x=>x._post))),
+      進步分數:(mean(r.map(x=>x._d))>0?'+':'')+f1(mean(r.map(x=>x._d))),_avg:true});}
+  return out.concat(avg);
+}
+const LEARN_HEADS=['學生代號','班級','組別','狀態','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','改答案次數','離開畫面次數','開始時間','結束時間'];
+function learnSummary(){
+  const seen=new Set(),ev=[];
+  for(const e of [...myEV(),...extraEvents]){const k=e.uid||[e.participant,e.session,e.event_index].join('|');if(seen.has(k))continue;seen.add(k);ev.push(e);}
+  const by=new Map();ev.forEach(e=>{const k=e.participant+'|'+e.session;if(!by.has(k))by.set(k,[]);by.get(k).push(e);});
+  const n=MOD().learn.length,out=[];
+  for(const a of by.values()){
+    const e0=a[0],nexts=a.filter(e=>e.code==='NEXT'),fin=new Set(a.filter(e=>e.code==='CA').map(e=>e.item)).size;
+    const time=nexts.reduce((x,e)=>x+(Number(e.rt_ms)||0)-(Number(e.away_ms)||0),0);
+    const ts=a.map(e=>Date.parse(e.timestamp)).filter(Number.isFinite);
+    out.push({學生代號:e0.participant,班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,總題數:n,
+      第一次就答對:a.filter(e=>e.code==='CA'&&Number(e.attempt)===1).length,最後答對:fin,最後仍答錯:Math.max(0,nexts.length-fin),
+      答錯次數:a.filter(e=>e.code==='WA').length,總作答時間:fmtMs(time),每題平均秒數:nexts.length?(time/nexts.length/1000).toFixed(1):'—',
+      旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
+      離開畫面次數:nexts.reduce((x,e)=>x+(Number(e.away_count)||0),0),開始時間:fmtT(ts.length?Math.min(...ts):NaN),結束時間:fmtT(ts.length?Math.max(...ts):NaN),
+      _k:e0.class+'|'+e0.participant+'|'+(ts.length?Math.min(...ts):0)});
+  }
+  return out.sort((x,y)=>x._k<y._k?-1:x._k>y._k?1:0);
+}
+const SUM_GLOSS={
+  test:['成績：答對題數 ÷ 總題數 × 100（滿分 100）。','答錯題數：有作答但選錯的題數；未作答題數：中途停止而沒有做到的題數。',
+    '總作答時間：每題從看到題目到送出的時間加總，已扣除切換到其他畫面的時間；不含練習題。','改答案次數：送出前換選其他選項的次數，次數多代表比較猶豫。',
+    '離開畫面次數：作答中切換到其他 App 或關閉螢幕的次數。','狀態「未完成」的那一列不會被用在前後測對照和成效分析。','同一位學生同一階段若做了不只一次，每一次都會各列一行。'],
+  pp:['只列出完整作答的測驗；同一位學生同一階段做了不只一次時，採用最早完成的那一次。','進步分數：後測成績減前測成績，正數代表進步。',
+    '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。'],
+  learn:['第一次就答對：第一次作答就選對的題數。','最後答對：兩次機會內有答對的題數；最後仍答錯：兩次都答錯的題數。',
+    '答錯次數：所有答錯的次數加總（同一題錯兩次算 2 次）。','總作答時間：每題從出現到按「下一題」的時間加總，已扣除切換到其他畫面的時間，包含看回饋的時間。',
+    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','改答案次數、離開畫面次數：意思和測驗成績表相同。']};
+function sumData(){const k=$('sumKind').value;
+  return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS,rows:learnSummary(),name:'學習活動表現'};}
+function refreshSummary(){
+  const{heads,rows,name}=sumData(),real=rows.filter(r=>!r._avg);
+  $('sumStat').textContent=real.length?`【${MOD().name}】${name}：共 ${real.length} 列`:`【${MOD().name}】目前沒有${name}的資料。`;
+  table('sumTable',heads,rows.map(r=>heads.map(h=>r[h]??'')));
+  [...$('sumTable').rows].slice(1).forEach((tr,i)=>{if(rows[i]._avg)tr.className='avg';});
+  $('sumGloss').replaceChildren(...SUM_GLOSS[$('sumKind').value].map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+}
 function refreshAnalysis(){
   const rows=mergedTests(),{list,incomplete,extra}=administrations(rows);
   $('mergeStat').textContent=`【${MOD().name}】合併後共 ${rows.length} 筆作答（本機 ${myTESTS().length} 筆，外部檔案 ${extraTests.length} 筆${skippedOther?`，另有 ${skippedOther} 筆屬於其他題型模組已略過`:''}）；完整作答 ${list.length} 份，未完成 ${incomplete} 份已排除，重複作答 ${extra} 份未採用。`;
@@ -1153,6 +1267,7 @@ function refreshAnalysis(){
     return[c,pre.length,f1(mean(pre)),post.length,f1(mean(post)),sel];}));
   refreshScores();
   refreshItemAnalysis();
+  refreshSummary();
 }
 function scoreRows(){
   const rows=mergedTests(),{list}=administrations(rows);
@@ -1209,7 +1324,10 @@ $('mergeFiles').onchange=async e=>{
   if(bad)alert(`有 ${bad} 個檔案不是測驗逐題 CSV，已略過。`);
   refreshAnalysis();
 };
-$('mergeReset').onclick=()=>{extraTests=[];skippedOther=0;refreshAnalysis();};
+$('mergeReset').onclick=()=>{extraTests=[];extraEvents=[];skippedOther=0;refreshAnalysis();};
+$('sumKind').onchange=refreshSummary;
+$('sumExport').onclick=()=>{const{heads,rows,name}=sumData();if(!rows.length){alert('目前沒有資料可以匯出。');return;}
+  save(`${name}_${MOD().name}_${stamp()}.csv`,'\uFEFF'+csvOf(heads,rows),'text/csv');};
 $('iaPhase').onchange=$('iaForm').onchange=refreshItemAnalysis;
 $('pairBtn').onclick=()=>{
   const{list}=administrations(mergedTests());
@@ -1307,7 +1425,7 @@ function openAdmin(first){
   $('cfgGroup').value=config?config.group:'U';$('cfgForm').value=config?config.form:'F1';$('cfgPin').value=config?config.pin:'';
   $('cfgNow').textContent=config?'這台裝置現在的'+cfgSummary(config):'';autoGroup();
   $('modName').textContent=MOD().name;
-  extraTests=[];skippedOther=0;$('pairOut').replaceChildren();
+  extraTests=[];extraEvents=[];skippedOther=0;$('pairOut').replaceChildren();
   $('syncUrl').value=SYNC.url||'';$('syncToken').value=SYNC.token||'';$('syncRead').value=SYNC.read||'';renderSync();
   refreshAdmin();show('admin');
 }
@@ -1319,7 +1437,7 @@ $('adminBtn').onclick=()=>{
   openAdmin(false);
 };
 $('cfgInst').onchange=()=>{ // 切換面板中檢視的模組（按儲存才會改變學生畫面）
-  adminInst=$('cfgInst').value;autoGroup();extraTests=[];skippedOther=0;$('pairOut').replaceChildren();$('modName').textContent=MOD().name;refreshAdmin();
+  adminInst=$('cfgInst').value;autoGroup();extraTests=[];extraEvents=[];skippedOther=0;$('pairOut').replaceChildren();$('modName').textContent=MOD().name;refreshAdmin();
 };
 function autoGroup(){const ver=MODULES[$('cfgInst').value].version,g=(classMaps[ver]||{})[$('cfgCls').value.trim()];
   const hint=$('cfgHint');
@@ -1393,10 +1511,13 @@ $('syncAll').onclick=()=>{
 };
 $('syncLoad').onclick=async()=>{
   if(!SYNC.url||!SYNC.read){alert('請先填寫網址與讀取密碼，並按「儲存並測試連線」。');return;}
-  try{const r=await fetch(`${SYNC.url}?token=${encodeURIComponent(SYNC.read)}&action=read&kind=test`);const j=await r.json();
-    if(!j.ok)throw new Error(j.error==='token'?'讀取密碼不正確':j.error);
-    let n=0;j.rows.forEach(t=>{if(instOf(t)===MOD().version){extraTests.push(t);n++;}else skippedOther++;});
-    refreshAnalysis();alert(`已從試算表載入「${MOD().name}」的測驗資料 ${n} 筆。`);}
+  try{const get=async kind=>{const r=await fetch(`${SYNC.url}?token=${encodeURIComponent(SYNC.read)}&action=read&kind=${kind}`);const j=await r.json();
+      if(!j.ok)throw new Error(j.error==='token'?'讀取密碼不正確':j.error);return j.rows;};
+    const[tr,er]=await Promise.all([get('test'),get('event')]);
+    extraTests=[];extraEvents=[];skippedOther=0;
+    let n=0,m=0;tr.forEach(t=>{if(instOf(t)===MOD().version){extraTests.push(t);n++;}else skippedOther++;});
+    er.forEach(e=>{if(instOf(e)===MOD().version){extraEvents.push(e);m++;}});
+    refreshAnalysis();alert(`已從試算表載入「${MOD().name}」的測驗資料 ${n} 筆、學習活動資料 ${m} 筆。`);}
   catch(e){alert('載入失敗：'+((e&&e.message)||e));}
 };
 
