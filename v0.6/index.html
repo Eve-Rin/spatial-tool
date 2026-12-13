@@ -1,7 +1,15 @@
 <!doctype html>
+<!--
+  立體幾何挑戰
+  © 2026 Lin, Chih-Yi (Eve)。本工具僅供教育研究使用，未經作者書面同意，請勿重製、修改、散布或作商業用途。
+  如需使用或合作，請聯絡：huhurin@gmail.com
+  本檔內含的第三方程式（three.js、GLTFLoader、DRACOLoader、qrcode-generator 為 MIT 授權；Draco 解碼器為 Apache-2.0 授權）依其原授權條款使用。
+-->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Lin, Chih-Yi (Eve)">
+<meta name="copyright" content="© 2026 Lin, Chih-Yi (Eve)">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>立體幾何挑戰</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%2225%22%20width%3D%2219%22%20height%3D%2219%22%20rx%3D%223.5%22%20fill%3D%22%23e5484d%22/%3E%3Ccircle%20cx%3D%2234.5%22%20cy%3D%2234.5%22%20r%3D%229.5%22%20fill%3D%22%232f7fe0%22/%3E%3Cpath%20d%3D%22M24%204.5%20L34.5%2021.5%20L13.5%2021.5%20Z%22%20fill%3D%22%23ffc53d%22%20stroke%3D%22%23ffc53d%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -46,6 +54,7 @@ header small{color:var(--muted);font-size:14px}
 .credit a{color:inherit}
 .credit{max-width:1060px;margin:-28px auto 0;padding:0 16px 28px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 #syncDot:empty{display:none}
+.credit .license{flex-basis:100%;text-align:center;font-size:12px;line-height:1.6}
 #syncDot.pending{color:#8a5a00;font-weight:700}#syncDot.err{color:var(--bad);font-weight:700}#syncDot.ok{color:var(--ok)}
 .sumwrap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .sumwrap th{position:sticky;top:0;z-index:1}
@@ -497,7 +506,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 </section>
 </main>
 
-<footer class="credit"><span>研究者：Lin,Chih-Yi(Eve)</span><span>聯絡信箱：<a href="mailto:huhurin@gmail.com">huhurin@gmail.com</a></span><span id="verTag"></span><span id="syncDot"></span></footer>
+<footer class="credit"><span>研究者：Lin,Chih-Yi(Eve)</span><span>聯絡信箱：<a href="mailto:huhurin@gmail.com">huhurin@gmail.com</a></span><span id="verTag"></span><span id="syncDot"></span><span class="license">© 2026 Lin, Chih-Yi (Eve)。本工具僅供教育研究使用，未經作者書面同意，請勿重製、修改、散布或作商業用途。</span></footer>
 
 <script>
 /**
@@ -7020,7 +7029,7 @@ var qrcode = function() {
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-0.9.3';
+const TOOL_VERSION='spatial-0.9.4';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
