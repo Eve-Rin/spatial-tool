@@ -1,0 +1,17 @@
+立體幾何挑戰（Spatial Geometry Challenge）
+
+© 2026 Lin, Chih-Yi (Eve). All rights reserved.
+
+本工具（含程式、題目、圖示與介面設計）僅供教育研究使用。
+未經作者書面同意，請勿重製、修改、散布或作商業用途。
+如需使用或合作，請聯絡：huhurin@gmail.com
+
+This tool, including its code, test items, graphics and interface design, is provided for educational research use only.
+No reproduction, modification, redistribution or commercial use without the author's written permission.
+Contact: huhurin@gmail.com
+
+第三方元件 / Third-party components
+本檔內含的第三方程式依其原授權條款使用：
+- three.js、GLTFLoader、DRACOLoader（MIT License）
+- qrcode-generator（MIT License）
+- Draco 解碼器（Apache License 2.0）
