@@ -202,6 +202,95 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important} .opt.sel{transform:none}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* 幾何小工坊（學習活動 3D 外觀） */
+.shopsay,.shopctl,.shoptip{display:none}
+#shop{position:fixed;inset:0;z-index:40;background:#CDEFFB}
+#shopCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.shoptop{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.shoptop .sndbox{margin-left:auto;display:flex;gap:6px}
+.shoptop .snd{pointer-events:auto;border:0;margin:0;min-height:40px;cursor:pointer;font-size:15px;color:#2B3A55}
+.shoptop .snd.off{opacity:.55;text-decoration:line-through}
+.shoptop .chip{white-space:nowrap}
+@media (max-width:480px){.shoptop .sndt{display:none}.shoptop .snd{padding:6px 10px}.shoptop .chip{font-size:14px;padding:6px 10px}}
+.shoptop .chip{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 rgba(43,58,85,.18);display:flex;align-items:center;gap:6px;font:16px/1.4 Huninn,"Noto Sans TC",sans-serif;color:#2B3A55}
+body.shop{overflow:hidden}
+body.shop #task{position:fixed;left:8px;right:8px;bottom:8px;z-index:45;max-width:560px;margin:0 auto;max-height:66vh;overflow-y:auto;background:#fff;border-radius:26px;padding:12px 14px 10px;
+  box-shadow:0 6px 0 rgba(43,58,85,.16),0 10px 30px rgba(43,58,85,.15);font-family:Huninn,"Noto Sans TC",sans-serif;color:#2B3A55}
+body.shop #task .taskhead,body.shop #task .blocks,body.shop #views,body.shop .stim3d,body.shop .glbpair,body.shop #rotTip{display:none!important}
+body.shop .shopsay{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+body.shop .shopsay .face{flex:none;width:54px;height:54px;border-radius:50%;background:#FFF1C9;display:grid;place-items:center;overflow:hidden}
+body.shop .shopsay img{width:100%;height:100%;object-fit:contain}
+body.shop .shopsay .bub{background:#FFF7E6;border-radius:18px;padding:6px 12px;font-size:16px;line-height:1.45}
+body.shop .shopsay small{display:block;font-size:13px;color:#6B7690}
+body.shop .shopsay .bub{flex:1}
+body.shop .prod{flex:none;width:66px;height:66px;background:#fff;border-radius:14px;box-shadow:0 0 0 2px #FFE3A3,0 3px 0 #F1D08A;transform:rotate(3deg);display:grid;place-items:center}
+body.shop .prod svg{width:60px;height:60px}
+@media (min-width:700px){body.shop .prod{width:84px;height:84px}body.shop .prod svg{width:78px;height:78px}}
+body.shop #prompt{font-size:18px;line-height:1.5;margin:4px 2px 8px;font-weight:400}
+body.shop .shopctl:not([hidden]){display:flex;gap:8px;margin:0 0 4px}
+body.shop #shopPlay{flex:1;margin:0;min-height:46px;font:17px Huninn,"Noto Sans TC",sans-serif;background:#2B6CFF;box-shadow:0 4px 0 #1C4DBE}
+body.shop #shopReset{flex:none;width:52px;margin:0;padding:0;min-height:46px;font-size:22px;background:#EAF6FF;color:#2B3A55;box-shadow:0 4px 0 #BFD9EE}
+body.shop .shoptip:not([hidden]){display:block;font-size:13px;color:#6B7690;margin:2px 4px 8px}
+body.shop .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+body.shop .opt{display:flex;align-items:center;gap:8px;background:#F3F6FA;border-radius:18px;padding:6px 8px;cursor:pointer;border:0;box-shadow:none}
+body.shop .opt canvas,body.shop .opt .reset{display:none}
+body.shop .opt .optsvg{order:2;flex:1;aspect-ratio:auto;min-height:44px;background:transparent;padding:4px 2px;justify-content:flex-start;text-align:left}
+body.shop .optsvg.txt{font-size:16px;font-weight:400;line-height:1.35}
+body.shop .opt .optsvg svg{max-height:52px;width:auto}
+body.shop .opt .pick{order:1;flex:none;width:44px;min-height:44px;margin:0;padding:0;font-size:20px}
+body.shop .opt.sel{background:#FFF1C9;box-shadow:inset 0 0 0 3px #FFCB3D}
+body.shop .opt.wrong{opacity:.45}
+body.shop .opt.right{background:#E3F7E8;box-shadow:inset 0 0 0 3px #3DAA5C}
+body.shop .actions{margin-top:10px}
+body.shop #submitBtn,body.shop #nextBtn{width:100%;margin:0;min-height:54px;font:21px Huninn,"Noto Sans TC",sans-serif;background:#EF5A4C;box-shadow:0 5px 0 #B93C31}
+body.shop #submitBtn:disabled{background:#C9CFDA;box-shadow:0 5px 0 #A5ADBB}
+body.shop #feedback{font-size:18px;min-height:0;margin:8px 2px 0}
+.donestars{font-size:22px;font-weight:800;color:#C98A00}
+@media (max-width:360px){body.shop .opts{grid-template-columns:1fr}}
+/* VR 組：平板記錄畫面（可與投影畫面分割並排） */
+.vrhead,.vrswap{background:#F3F8FF;border-radius:22px;padding:14px 16px;margin:0 0 10px}
+.vrtop{display:flex;gap:12px;align-items:center}
+.vrhead .prod{flex:none;width:72px;height:72px;background:#fff;border-radius:14px;display:grid;place-items:center;box-shadow:0 0 0 2px #FFE3A3}
+.vrhead .prod svg{width:64px;height:64px}
+.vrord{font-size:20px;font-weight:800}.vrrole{font-size:16px;color:var(--muted)}
+.vrmodel{margin-top:10px;font-size:20px}.vrmodel b{display:inline-block;margin-left:8px;background:#2B6CFF;color:#fff;border-radius:12px;padding:2px 14px;font-size:28px}
+.vrask{margin:12px 0 0;font-size:20px;font-weight:800}
+.vrswapt{font-size:32px;font-weight:800;margin:4px 0}
+body.vrmode #prompt,body.vrmode #views,body.vrmode .stim3d,body.vrmode .glbpair,body.vrmode #rotTip{display:none!important}
+body.vrmode .opts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+body.vrmode .opt{padding:0;background:transparent;box-shadow:none;border:0}
+body.vrmode .opt canvas,body.vrmode .opt .optsvg,body.vrmode .opt .reset{display:none!important}
+body.vrmode .opt .pick{margin:0;min-height:96px;font-size:48px}
+body.vrmode #feedback{font-size:22px}
+@media (max-width:560px){body.vrmode .opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.vrmode #vrSwap:not([hidden])~*{display:none!important}
+/* 兩人一機：同意按鈕 */
+.agree{margin:12px 0 0}
+.agreetip{margin:0 0 6px;font-size:15px;color:var(--muted)}
+.agreebtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.agreeb{margin:0;min-height:52px;font-size:18px;background:#F3F6FA;color:#2B3A55;box-shadow:0 4px 0 #CBD5E1}
+.agreeb.on{background:#2FA35A;color:#fff;box-shadow:0 4px 0 #1F7A42}
+.agreeb:first-child.on{background:#2B6CFF;box-shadow:0 4px 0 #1C4DBE}
+body.shop .agreetip{font-size:14px;color:#6B7690}
+/* 平板：字和按鈕放大；橫放時題目在右、3D 場景在左 */
+@media (min-width:700px){
+  body.shop #task{max-width:640px;padding:16px 18px 14px}
+  body.shop .shopsay .bub{font-size:19px}body.shop .shopsay .face{width:64px;height:64px}
+  body.shop #prompt{font-size:23px}
+  body.shop .optsvg.txt{font-size:20px}body.shop .opt{padding:8px 10px;min-height:64px}body.shop .opt .pick{width:52px;min-height:52px;font-size:24px}
+  body.shop #shopPlay,body.shop #shopReset{min-height:54px;font-size:20px}
+  body.shop #submitBtn,body.shop #nextBtn{min-height:62px;font-size:24px}
+  body.shop .agreeb{min-height:60px;font-size:21px}body.shop .agreetip{font-size:16px}
+  body.shop #feedback{font-size:21px}body.shop .shoptip{font-size:15px}
+  .shoptop .chip{font-size:19px;padding:8px 18px}
+}
+@media (min-width:820px) and (orientation:landscape){
+  body.shop #task{left:auto;right:16px;top:16px;bottom:16px;width:min(460px,44vw);max-width:none;max-height:none;margin:0}
+  body.shop .shoptop{right:calc(min(460px,44vw) + 32px)}
+}
+</style>
 </head>
 <body>
 <main>
@@ -232,6 +321,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
       <option value="">請選擇 A 組或 B 組</option>
       <option value="A">A 組｜靜態立體圖</option>
       <option value="B">B 組｜可旋轉 3D 立體圖</option>
+      <option value="V">VR 組｜戴頭盔觀察，平板記錄答案</option>
     </select></label>
     <label id="cfgFormRow">本班前測卷別 <select id="cfgForm">
       <option value="F1">甲卷（後測自動用乙卷）</option>
@@ -443,7 +533,9 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
   </div>
   <p id="wClass" class="classtag" hidden></p>
   <div id="linkBox" hidden>
-    <label class="seatlbl">你的座號 <input id="seat" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"></label>
+    <label class="seatlbl"><span id="seat1T">你的座號</span> <input id="seat" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"></label>
+    <label class="seatlbl" id="seat2L" hidden><span id="seat2T">一起做的同學座號</span> <input id="seat2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"></label>
+    <p class="small" id="seat2Tip" hidden>兩個人一起用這台裝置時才填；自己一個人做就空白。</p>
     <button id="seatNext" type="button">下一步</button>
     <p class="small">只要輸入座號的數字，不用寫名字。</p>
   </div>
@@ -454,6 +546,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
   </div>
   <div id="startBox">
     <label>你的代號 <input id="pid" autocomplete="off" maxlength="40" placeholder="例如 601-07"></label>
+    <label id="pid2L" hidden>一起做的同學代號 <input id="pid2" autocomplete="off" maxlength="40" placeholder="自己一個人做就空白"></label>
     <button id="startBtn" type="button">開始練習題</button>
     <p class="small">請輸入老師給你的代號，不要輸入姓名。</p>
   </div>
@@ -462,10 +555,20 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
 <section id="task" hidden>
   <div class="taskhead"><span id="progress"></span><span id="stageTag" class="tag" hidden>練習題</span></div>
   <div class="blocks" id="blocks" aria-hidden="true"></div>
+  <div id="shopSay" class="shopsay"><div class="face"><img id="shopFace" alt=""></div><div class="bub"><small id="shopWho"></small><span id="shopLine"></span></div><div id="shopProd" class="prod" role="img"></div></div>
+  <div id="vrHead" class="vrhead" hidden>
+    <div class="vrtop"><div id="vrProd" class="prod"></div><div class="vrinfo"><div id="vrOrd" class="vrord"></div><div id="vrRole" class="vrrole"></div></div></div>
+    <div class="vrmodel">請 VR 同學叫出模型 <b id="vrCode"></b></div>
+    <p class="vrask">VR 同學說的答案是：</p>
+  </div>
+  <div id="vrSwap" class="vrswap" hidden><p class="vrswapt">換人囉！</p><p id="vrSwapMsg"></p><button id="vrSwapBtn" type="button">已經交換好了，開始第 6 張</button></div>
   <p id="prompt"></p>
+  <div id="shopCtl" class="shopctl" hidden><button id="shopPlay" type="button">打開紙板</button><button id="shopReset" type="button" aria-label="回到原本的角度" title="回到原本的角度">↺</button></div>
+  <p id="shopTip" class="shoptip" hidden>在上面的桌子用手指拖曳，可以把盒子轉一轉。</p>
   <div class="views" id="views"></div>
   <p id="rotTip" class="tip" hidden>按住積木拖曳可以轉動，按 ↺ 回到原本的角度。</p>
   <div class="opts" id="opts"></div>
+  <div id="agreeRow" class="agree" hidden><p class="agreetip">兩個人討論好，都按「我同意」才能送出。</p><div class="agreebtns"><button type="button" id="agree1" class="agreeb" aria-pressed="false"></button><button type="button" id="agree2" class="agreeb" aria-pressed="false"></button></div></div>
   <div class="actions">
     <button id="submitBtn" type="button" disabled>確定送出</button>
     <button id="nextBtn" type="button" hidden>下一題</button>
@@ -481,6 +584,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
     <g transform="translate(57,12)"><path d="M0 22 L38 0 L76 22 L38 44 Z" fill="#f59a9d"/><path d="M0 22 L38 44 L38 88 L0 66 Z" fill="#e5484d"/><path d="M76 22 L38 44 L38 88 L76 66 Z" fill="#b8343a"/></g>
   </g></svg>
   <p class="big">完成了！</p>
+  <p id="doneStars" class="donestars" hidden></p>
   <p id="doneMsg">請把裝置交還給老師。</p>
   <p id="doneSync" class="donesync" hidden></p>
   <div class="donebtns"><button id="finishBtn" type="button">確認已完成</button>
@@ -505,6 +609,7 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
   <p>請改用較新的 Chrome、Edge 或 Safari 開啟此檔案。</p>
 </section>
 </main>
+<div id="shop" hidden><canvas id="shopCv" aria-label="幾何小工坊 3D 場景"></canvas><div class="shoptop"><span class="chip" id="shopProg"></span><span class="sndbox"><button type="button" class="chip snd" id="sndBgm" aria-pressed="true" title="背景音樂" aria-label="背景音樂"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="sndt">音樂</span></button><button type="button" class="chip snd" id="sndSfx" aria-pressed="true" title="音效" aria-label="音效"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="sndt">音效</span></button></span><span class="chip" aria-label="星星數"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFCB3D" stroke="#E0A300" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="shopStars">0</span></span></div></div>
 
 <footer class="credit"><span>研究者：Lin,Chih-Yi(Eve)</span><span>聯絡信箱：<a href="mailto:huhurin@gmail.com">huhurin@gmail.com</a></span><span id="verTag"></span><span id="syncDot"></span><span class="license">© 2026 Lin, Chih-Yi (Eve)。本工具僅供教育研究使用，未經作者書面同意，請勿重製、修改、散布或作商業用途。</span></footer>
 
@@ -7029,7 +7134,7 @@ var qrcode = function() {
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-0.9.4';
+const TOOL_VERSION='spatial-1.5.0';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -7337,7 +7442,7 @@ function unb64u(b){return decodeURIComponent(escape(atob(b.replace(/-/g,'+').rep
 function makeLink(o){const b=b64u(JSON.stringify(o));return location.origin+location.pathname+'?t='+b+'.'+linkSum(b);}
 const LINK=(()=>{let t=null;try{t=new URLSearchParams(location.search).get('t');}catch(e){}if(!t)return null;
   try{const[b,c]=t.split('.');if(!b||linkSum(b)!==c)return{bad:true};const o=JSON.parse(unb64u(b));
-    if(!MODULES[o.m]||!['pre','post','learn'].includes(o.p)||(o.p==='learn'?!['A','B'].includes(o.g):!['F1','F2'].includes(o.f))||!CLS_RE.test(o.c)||(o.s!==undefined&&!CLS_RE.test(o.s)))return{bad:true};
+    if(!MODULES[o.m]||!['pre','post','learn'].includes(o.p)||(o.p==='learn'?!['A','B','V'].includes(o.g):!['F1','F2'].includes(o.f))||!CLS_RE.test(o.c)||(o.s!==undefined&&!CLS_RE.test(o.s)))return{bad:true};
     return o;}catch(e){return{bad:true};}})();
 const inLink=()=>!!(LINK&&!LINK.bad);
 let config=LS.get('sp.config',null);
@@ -7418,7 +7523,7 @@ const deviceForm=c=>c.phase==='post'?otherForm(c.form):c.form;
 const LABELS=['①','②','③','④'];
 const itemType=it=>it.type||'O';
 
-function show(id){['admin','welcome','task','done','glFail','guide','linkBad'].forEach(s=>$(s).hidden=s!==id);$('guideBtn').hidden=id==='task'||inLink();$('adminBtn').hidden=inLink();}
+function show(id){if(id!=='task'){if(typeof SHOP!=='undefined')SHOP.off();document.body.classList.remove('vrmode');}['admin','welcome','task','done','glFail','guide','linkBad'].forEach(s=>$(s).hidden=s!==id);$('guideBtn').hidden=id==='task'||inLink();$('adminBtn').hidden=inLink();}
 
 /* ---------- 紀錄 ---------- */
 function log(code,extra={}){
@@ -7426,7 +7531,7 @@ function log(code,extra={}){
   run.evi=(run.evi||0)+1;
   EV.push({participant:run.participant,group:run.group,session:run.session,event_index:run.evi,
     item:cur().id,code,attempt:run.attempt,timestamp:new Date().toISOString(),answer:'',correct:'',
-    hint_level:'',tool_version:TOOL_VERSION,class:run.cls,school:run.school||'',rt_ms:'',rotations:'',instrument:RMOD().version,...extra,uid:newUid(),device_id:DEVICE_ID});
+    hint_level:'',tool_version:TOOL_VERSION,class:run.cls,school:run.school||'',rt_ms:'',rotations:'',instrument:RMOD().version,partner:run.partner||'',...(run.group==='V'?{vr_wearer:vrWearer()}:{}),...extra,uid:newUid(),device_id:DEVICE_ID});
   saveEV();saveRun();enqueue('event',EV[EV.length-1]);
 }
 // ---- 行為指標 ----
@@ -7529,7 +7634,7 @@ function glbBox(sc){const b=new THREE.Box3(),v=new THREE.Vector3();sc.updateMatr
   sc.traverse(o=>{if(!o.isSkinnedMesh)return;const p=o.geometry.attributes.position;
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);o.boneTransform(i,v);v.applyMatrix4(o.matrixWorld);b.expandByPoint(v);}});return b;}
 // inst：同一個模型在不同畫面要各自載入一份（一個 3D 物件不能同時放在兩個畫面）
-function glbLoad(key,inst){const ck=key+'|'+(inst||0);
+function glbLoad(key,inst,edgeW){const ck=key+'|'+(inst||0);
   if(GLBC[ck])return GLBC[ck];
   GLBC[ck]=new Promise((ok,bad)=>{
     const buf=Uint8Array.from(atob(GLB_B64[key]),c=>c.charCodeAt(0)).buffer;
@@ -7540,14 +7645,14 @@ function glbLoad(key,inst){const ck=key+'|'+(inst||0);
       const mixer=new THREE.AnimationMixer(sc),clip=gl.animations[0],act=mixer.clipAction(clip);
       act.setLoop(THREE.LoopOnce,1);act.clampWhenFinished=true;act.play();
       const G={sc,mixer,act,dur:clip.duration,state:0};
-      glbAt(G,0);glbEdges(sc);
+      glbAt(G,0);glbEdges(sc,edgeW);
       const boxes=[];for(let k=0;k<=8;k++){glbAt(G,G.dur*k/8);boxes.push(glbBox(sc));}
       G.solid=boxes[0];G.net=boxes[8];G.all=boxes.reduce((x,y)=>x.clone().union(y));
       glbAt(G,0);ok(G);
     }catch(e){bad(e);}},e=>bad(e));});
   return GLBC[ck];}
 // 每一個面描上深色外框。外框做成很細的「帶子」，用和模型相同的骨架變形，打開、闔上時和面完全貼合。
-function glbEdges(sc){
+function glbEdges(sc,edgeW){
   const meshes=[];sc.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.edge)meshes.push(o);});
   const mat=new THREE.MeshBasicMaterial({color:0x22324a,side:THREE.DoubleSide,skinning:true});
   for(const o of meshes){
@@ -7560,7 +7665,7 @@ function glbEdges(sc){
     const adj=new Map();
     for(let t=0;t<idx.length;t+=3)for(let e=0;e<3;e++){const p=idx[t+e],q=idx[t+(e+1)%3],k=p<q?p+','+q:q+','+p;if(!adj.has(k))adj.set(k,[]);adj.get(k).push(t);}
     const cos20=Math.cos(20*Math.PI/180),P=[],SI=[],SW=[],I=[];
-    const box=new THREE.Box3().setFromBufferAttribute(pos),w=box.getSize(new THREE.Vector3()).length()*0.0035;
+    const box=new THREE.Box3().setFromBufferAttribute(pos),w=box.getSize(new THREE.Vector3()).length()*(edgeW||0.0035);
     const up=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),d=new THREE.Vector3(),s=new THREE.Vector3();
     for(const[k,ts] of adj){
       if(ts.length===2&&(cr(ts[0]).length()<tiny||cr(ts[1]).length()<tiny||Math.abs(nrm(ts[0]).dot(nrm(ts[1])))>cos20))continue;
@@ -7715,6 +7820,7 @@ const rectNet=(rects,grid,labels)=>({family:'rects',rects,grid,labels});
 
 /* ---------- 題目呈現 ---------- */
 function renderItem(it){
+  const vr=isVR();document.body.classList.toggle('vrmode',vr);$('vrHead').hidden=!vr;if(vr){if(typeof SHOP!=='undefined')SHOP.off();vrRender(it);}
   const type=itemType(it),views=$('views');
   $('prompt').textContent=it.prompt||'哪一個積木和三張視圖都相符？';
   views.replaceChildren();views.hidden=true;SGL.card.hidden=true;
@@ -7749,6 +7855,9 @@ function renderItem(it){
   const isG=!!stim3d&&stim3d.kind==='glb';
   const pairOn=isG&&!canRotate();glbStop(SGL);GPAIR.box.hidden=!pairOn;
   SGL.card.classList.toggle('glb',isG);SGL.play.hidden=!(isG&&canRotate());
+  const shopOn=!vr&&typeof SHOP!=='undefined'&&SHOP.on(it);
+  if(vr){GPAIR.box.hidden=true;SGL.card.hidden=true;stim3d=null;}
+  if(shopOn){GPAIR.box.hidden=true;SGL.card.hidden=true;stim3d=null;SHOP.item(it);}else if(typeof SHOP!=='undefined')SHOP.off();
   if(stim3d&&pairOn)setGlbPair(stim3d.key);
   else if(stim3d){SGL.card.hidden=false;SGL.card.classList.toggle('rot',canRotate());SGL.reset.hidden=!canRotate();
     if(isG)setGlb(SGL,stim3d.key);else setModel(SGL,stim3d,specRadius(stim3d)*1.15);}
@@ -7767,7 +7876,7 @@ function renderItem(it){
 /* ---------- 作答流程 ---------- */
 function showItem(resume){
   const it=cur();
-  if(!resume){run.attempt=0;run.wrong=[];run.itemDone=false;}
+  if(!resume){run.attempt=0;run.wrong=[];run.itemDone=false;run.agree=[false,false];}
   run.sel=null;run.rot=0;run.tOpen=Date.now();run.tLast=run.tOpen;
   run.selPath=[];run.away=0;run.awayN=0;run.awayMark=0;run.awayNMark=0;run.hiddenAt=null;run.rotMs=0;run.rotDeg=0;run.resets=0;run.plays=0;run.fbAt=null;
   $('progress').textContent=run.stage==='practice'?'練習題':`第 ${run.idx+1} / ${seq().length} 題`;
@@ -7778,6 +7887,11 @@ function showItem(resume){
   $('feedback').textContent='';$('feedback').className='';
   $('nextBtn').hidden=true;
   show('task');
+  if(isVR()&&run.partner&&run.stage==='formal'&&run.idx===5&&!run.swapped){
+    document.body.classList.add('vrmode');$('vrSwap').hidden=false;$('vrHead').hidden=true;
+    $('vrSwapMsg').textContent=`請 ${seatName(run.participant)}把頭盔交給 ${seatName(run.partner)}。接下來 ${seatName(run.partner)}戴頭盔、${seatName(run.participant)}拿平板。`;
+    saveRun();return;}
+  $('vrSwap').hidden=true;
   renderItem(it);
   paintOpts();
   log('OPEN');
@@ -7792,10 +7906,26 @@ function paintOpts(){
     g.card.classList.toggle('right',right);
     g.pick.disabled=run.itemDone||wrong;
   });
-  $('submitBtn').disabled=run.sel==null||run.itemDone;
+  const pr=pairOn();if(!run.agree)run.agree=[false,false];
+  $('agreeRow').hidden=!pr||run.itemDone||run.sel==null;
+  if(pr){const vr=isVR(),who=vr?[vrWearer(),vrHolder()]:[run.participant,run.partner];who.forEach((p,i)=>{const b=$('agree'+(i+1)),on=!!run.agree[i],tag=vr?(i?'（平板）':'（頭盔，口頭說同意）'):'';b.textContent=on?`✓ ${seatName(p)}${tag}同意`:`${seatName(p)}${tag}：我同意`;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
+  $('submitBtn').disabled=run.sel==null||run.itemDone||(pr&&!(run.agree[0]&&run.agree[1]));
 }
+// 兩人一機（學習活動）：兩個人都按「我同意」才能送出；換選項時要重新同意
+const pairOn=()=>!!(run&&run.mode==='learn'&&run.partner);
+// VR 組：學生戴頭盔在 EWOVA 看訂單圖卡與模型；平板由搭檔記錄 VR 同學說出的答案。第 5 張訂單後交換。
+const isVR=()=>!!(run&&run.mode==='learn'&&run.group==='V');
+const vrWearer=()=>run.partner&&run.stage==='formal'&&run.idx>=5?run.partner:run.participant;
+const vrHolder=()=>run.partner?(vrWearer()===run.participant?run.partner:run.participant):'';
+function vrRender(it){
+  const code='M'+String(run.stage==='practice'?0:run.idx+1).padStart(2,'0'),m=typeof SHOP!=='undefined'&&SHOP.meta?SHOP.meta(it):null;
+  $('vrCode').textContent=code;$('vrOrd').textContent=(run.stage==='practice'?'練習訂單':`第 ${run.idx+1} 張訂單`)+(m?`：${m.who}的${m.product}`:'');
+  $('vrProd').innerHTML=m?m.svg:'';$('vrProd').hidden=!m||!m.svg;
+  $('vrRole').textContent=run.partner?`戴頭盔：${seatName(vrWearer())}　拿平板：${seatName(vrHolder())}`:`戴頭盔：${seatName(run.participant)}`;}
+const seatName=p=>{const m=String(p).match(/-(\d+)$/);return m?`${+m[1]} 號`:String(p);};
+['agree1','agree2'].forEach((id,i)=>$(id).onclick=()=>{if(!run||run.itemDone||run.sel==null)return;if(!run.agree)run.agree=[false,false];run.agree[i]=!run.agree[i];paintOpts();saveRun();});
 function select(k){if(run.itemDone||run.wrong.includes(k))return;
-  if(run.sel!==k){run.selPath=(run.selPath||[]);run.selPath.push(k+1);}
+  if(run.sel!==k){run.selPath=(run.selPath||[]);run.selPath.push(k+1);run.agree=[false,false];}
   run.sel=k;paintOpts();saveRun();}
 function submit(){
   if(run.sel==null||run.itemDone)return;
@@ -7814,8 +7944,10 @@ function submit(){
     if(run.attempt>=MAX_ATTEMPTS){run.itemDone=true;msg='這題作答結束，綠框是正確答案。';}
     else msg='不正確。請再想一想，選另一個答案。';}
   log('FB');run.fbAt=Date.now();
-  run.sel=null;paintOpts();
-  $('feedback').textContent=msg;$('feedback').className=ok?'ok':'bad';
+  run.sel=null;run.agree=[false,false];paintOpts();
+  if(isVR()&&typeof SHOP!=='undefined')SHOP.sfx(ok?'ok':'bad');
+  $('feedback').textContent=isVR()?`請唸給戴頭盔的同學聽：${msg}`:msg;$('feedback').className=ok?'ok':'bad';
+  if(typeof SHOP!=='undefined'&&SHOP.active)SHOP.result(ok,run.itemDone);
   if(run.itemDone){$('nextBtn').hidden=false;
     $('nextBtn').textContent=run.stage==='practice'?'開始正式作答':(run.idx+1===seq().length?'完成':'下一題');
     $('nextBtn').focus();}
@@ -7827,7 +7959,8 @@ function next(){
   log('NEXT',{rt_ms:now-run.tOpen,rotations:run.rot,away_ms:run.away||0,away_count:run.awayN||0,...rotInfo(),fb_ms:run.fbAt?now-run.fbAt:''});
   advance();
 }
-function afterDone(){
+function afterDone(st){
+  $('doneStars').hidden=!st;if(st)$('doneStars').textContent=`你一共收集到 ${st} 顆星星！`;
   $('closedMsg').hidden=true;document.querySelector('#done .donebtns').hidden=false;$('finishBtn').disabled=false;$('nextStudent').disabled=false;
   if(inLink()){$('doneMsg').textContent='辛苦了！';syncState.err='';clearTimeout(syncTimer);doSync();}
   else{$('doneMsg').textContent='請把裝置交還給老師。';clearTimeout(syncTimer);doSync();}
@@ -7836,7 +7969,7 @@ function afterDone(){
 function advance(){
   if(run.stage==='practice'){run.stage='formal';run.idx=0;run.evi=0;showItem();return;}
   run.idx++;
-  if(run.idx>=seq().length){run=null;LS.del('sp.run');show('done');afterDone();return;}
+  if(run.idx>=seq().length){const st=run.mode==='learn'&&run.stars?run.stars:0;run=null;LS.del('sp.run');show('done');afterDone(st);return;}
   showItem();
 }
 
@@ -7848,7 +7981,12 @@ function openWelcome(){
   $('modName').textContent=m.name;
   $('wTitle').textContent=test?`${m.name}小測驗`:m.name;
   $('wIntro').textContent=m.intro;
-  $('wRule').textContent=test?'先做 1 題練習題。正式題每題只能選一次，送出後就會直接到下一題，不會告訴你對錯。請仔細想再送出。':'每題最多可以作答 2 次。';
+  $('wRule').textContent=test?'先做 1 題練習題。正式題每題只能選一次，送出後就會直接到下一題，不會告訴你對錯。請仔細想再送出。':'每題最多可以作答 2 次。兩個人一起做時，要先討論，兩個人都按「我同意」才能送出。';
+  $('seat2L').hidden=$('seat2Tip').hidden=$('pid2L').hidden=test;$('seat2').value='';$('pid2').value='';
+  const vr=!test&&config.group==='V';
+  $('seat1T').textContent=vr?'先戴頭盔的同學座號':'你的座號';$('seat2T').textContent=vr?'先拿平板的同學座號':'一起做的同學座號';
+  $('seat2Tip').textContent=vr?'第 5 張訂單做完後，兩個人會交換。':'兩個人一起用這台裝置時才填；自己一個人做就空白。';
+  if(vr)$('wRule').textContent='VR 組：戴頭盔的同學在 EWOVA 看訂單圖卡、叫出模型觀察，說出答案；拿平板的同學負責點選。每題最多 2 次，兩個人都同意才能送出。第 5 張訂單做完後交換。';
   const same=run&&run.inst===config.instrument&&run.mode===config.phase&&run.cls===config.cls&&(run.school||'')===(config.school||'');
   const unfinished=same&&run.stage==='formal';
   if(run&&!same){run=null;LS.del('sp.run');}
@@ -7867,23 +8005,31 @@ $('startBtn').onclick=()=>{
   if(!ascii&&!clsSeat){alert(`請輸入老師給你的代號，例如 ${config.cls}-07，不要輸入姓名。`);return;}
   const pre=id.startsWith(config.cls+'-')?config.cls:(id.includes('-')?id.split('-')[0]:'');
   if(pre&&pre!==config.cls&&!confirm(`代號 ${id} 的開頭和這台裝置的班級（${config.cls}）不同。\n請老師確認代號是否正確。確定要繼續嗎？`))return;
-  startRun(id);
+  let partner='';
+  if(config.phase==='learn'){const p2=$('pid2').value.normalize('NFKC').replace(/\s+/g,'').replace(/^(.+)-(\d{1,2})$/,(m,a,b)=>a+'-'+b.padStart(2,'0'));
+    if(p2){if(!/^[A-Za-z0-9_-]{1,40}$/.test(p2)&&!(p2.startsWith(config.cls+'-')&&/^\d{1,3}$/.test(p2.slice(config.cls.length+1)))){alert(`一起做的同學代號格式不對，例如 ${config.cls}-12；自己一個人做就空白。`);return;}
+      if(p2===id){alert('兩個代號一樣，請再確認一次。');return;}partner=p2;}}
+  startRun(id,partner);
 };
 const seatVal=()=>{const v=$('seat').value.normalize('NFKC').replace(/\s+/g,'');return /^\d{1,2}$/.test(v)&&+v>=1?+v:null;};
-$('seatNext').onclick=()=>{const v=seatVal();
+const seat2Val=()=>{const v=$('seat2').value.normalize('NFKC').replace(/\s+/g,'');if(!v)return 0;return /^\d{1,2}$/.test(v)&&+v>=1?+v:null;};
+$('seatNext').onclick=()=>{const v=seatVal(),v2=config.phase==='learn'?seat2Val():0;
   if(!v){alert('請輸入你的座號，例如 7。');$('seat').focus();return;}
-  $('seatAsk').textContent=`你是 ${clsName(config.school,config.cls)} 班 ${v} 號，對嗎？`;$('linkBox').hidden=true;$('linkConfirm').hidden=false;};
+  if(v2===null){alert('一起做的同學座號只要輸入數字，例如 12；自己一個人做就空白。');$('seat2').focus();return;}
+  if(v2&&v2===v){alert('兩個座號一樣，請再確認一次。');$('seat2').focus();return;}
+  $('seatAsk').textContent=v2?`你們是 ${clsName(config.school,config.cls)} 班 ${v} 號和 ${v2} 號，對嗎？`:`你是 ${clsName(config.school,config.cls)} 班 ${v} 號，對嗎？`;$('linkBox').hidden=true;$('linkConfirm').hidden=false;};
 $('seat').addEventListener('keydown',e=>{if(e.key==='Enter')$('seatNext').click();});
 $('seatNo').onclick=()=>{$('linkConfirm').hidden=true;$('linkBox').hidden=false;$('seat').value='';$('seat').focus();};
-$('seatYes').onclick=()=>{const v=seatVal();if(!v){$('seatNo').click();return;}startRun(`${config.cls}-${String(v).padStart(2,'0')}`);};
-function startRun(id){
+$('seatYes').onclick=()=>{const v=seatVal(),v2=config.phase==='learn'?seat2Val():0;if(!v||v2===null){$('seatNo').click();return;}
+  const sid=n=>`${config.cls}-${String(n).padStart(2,'0')}`;startRun(sid(v),v2?sid(v2):'');};
+function startRun(id,partner){
   const mode=config.phase;
   const sameCls=r=>ckOf(r)===ckc(config.school||'',config.cls);
   const dup=mode==='learn'?myEV().some(e=>e.participant===id&&sameCls(e)):myTESTS().some(t=>t.participant===id&&t.phase===mode&&sameCls(t));
   if(dup&&!confirm(`這台裝置已有代號 ${id} 的${PHASE_NAME[mode]}紀錄。確定是同一位同學要再做一次嗎？`))return;
   run={participant:id,group:config.group,cls:config.cls,school:config.school||'',mode,inst:config.instrument,form:mode==='learn'?'':deviceForm(config),
     session:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
-    stage:'practice',idx:0,attempt:0,wrong:[],evi:0};
+    stage:'practice',idx:0,attempt:0,wrong:[],evi:0,partner:mode==='learn'?(partner||''):'',agree:[false,false]};
   showItem();
 };
 $('resumeBtn').onclick=()=>{
@@ -7892,6 +8038,7 @@ $('resumeBtn').onclick=()=>{
 };
 $('abandonBtn').onclick=()=>{if(confirm('這位同學已作答的紀錄會保留，但不會再繼續。確定？')){run=null;LS.del('sp.run');openWelcome();}};
 $('submitBtn').onclick=submit;
+$('vrSwapBtn').onclick=()=>{if(!run)return;run.swapped=true;log('SW',{hint_level:vrWearer()});saveRun();showItem();};
 $('nextBtn').onclick=next;
 $('nextStudent').onclick=openWelcome;
 // 確認已完成：一人一機時使用。先確定作答紀錄都已上傳，再關閉頁面（瀏覽器不允許關閉時，改成顯示可以關閉的提示）。
@@ -7963,14 +8110,15 @@ function administrations(rows){
   }
   return{list:[...best.values()],incomplete,extra};
 }
-function groupOf(cls,fallback){const g=classMap()[cls];return g==='A'||g==='B'?g:(fallback==='A'||fallback==='B'?fallback:'');}
+const isGrp=g=>g==='A'||g==='B'||g==='V';
+function groupOf(cls,fallback){const g=classMap()[cls];return isGrp(g)?g:(isGrp(fallback)?fallback:'');}
 /* ---------- 成績總表 ---------- */
 let extraEvents=[];
-const GROUP_NAME={A:'A 組',B:'B 組'};
+const GROUP_NAME={A:'A 組',B:'B 組',V:'VR 組'};
 const fmtMs=ms=>{if(!Number.isFinite(ms))return'—';const t=Math.round(ms/1000);return`${Math.floor(t/60)} 分 ${String(t%60).padStart(2,'0')} 秒`;};
 const fmtT=ms=>Number.isFinite(ms)?new Date(ms).toLocaleString('zh-TW',{hour12:false}):'';
 const actMs=t=>{const v=Number(t.active_ms);return t.active_ms!==''&&t.active_ms!==undefined&&Number.isFinite(v)?v:Number(t.rt_ms);};
-function classGroupFallback(rows){const f={};rows.forEach(t=>{if(t.group==='A'||t.group==='B')f[ckOf(t)]=t.group;});return f;}
+function classGroupFallback(rows){const f={};rows.forEach(t=>{if(isGrp(t.group))f[ckOf(t)]=t.group;});return f;}
 const TEST_HEADS=['學生代號','學校','班級','組別','階段','卷別','狀態','提醒','總題數','答對題數','答錯題數','未作答題數','成績','總作答時間','每題平均秒數','改答案次數','離開畫面次數','開始時間','結束時間'];
 // 同一班、同一個代號、同一階段出現不只一次作答，通常是學生打錯座號或中途重新開始
 function sessionCounts(rows){const m=new Map();rows.forEach(r=>{const k=[ckOf(r),r.participant,r.phase||'learn'].join('|');if(!m.has(k))m.set(k,new Set());m.get(k).add(r.session);});
@@ -8010,12 +8158,12 @@ function ppSummary(){
       _g:g,_pre:o.pre?o.pre.score:NaN,_post:o.post?o.post.score:NaN,_d:d,_k:any.ck+'|'+pid});}
   out.sort((x,y)=>x._k<y._k?-1:1);
   const avg=[];
-  for(const g of ['A','B']){const r=out.filter(x=>x._g===g&&Number.isFinite(x._d));if(!r.length)continue;
+  for(const g of ['A','B','V']){const r=out.filter(x=>x._g===g&&Number.isFinite(x._d));if(!r.length)continue;
     avg.push({學生代號:`${GROUP_NAME[g]}平均（${r.length} 人）`,學校:'',班級:'',組別:'',前測卷別:'',前測成績:f1(mean(r.map(x=>x._pre))),後測卷別:'',後測成績:f1(mean(r.map(x=>x._post))),
       進步分數:(mean(r.map(x=>x._d))>0?'+':'')+f1(mean(r.map(x=>x._d))),_avg:true});}
   return out.concat(avg);
 }
-const LEARN_HEADS=['學生代號','學校','班級','組別','狀態','提醒','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','看動畫次數','改答案次數','離開畫面次數','開始時間','結束時間'];
+const LEARN_HEADS=['學生代號','搭檔','學校','班級','組別','狀態','提醒','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','看展開圖次數','改答案次數','離開畫面次數','開始時間','結束時間'];
 function learnSummary(){
   const seen=new Set(),ev=[];
   for(const e of [...myEV(),...extraEvents]){const k=e.uid||[e.participant,e.session,e.event_index].join('|');if(seen.has(k))continue;seen.add(k);ev.push(e);}
@@ -8025,10 +8173,10 @@ function learnSummary(){
     const e0=a[0],nexts=a.filter(e=>e.code==='NEXT'),fin=new Set(a.filter(e=>e.code==='CA').map(e=>e.item)).size;
     const time=nexts.reduce((x,e)=>x+(Number(e.rt_ms)||0)-(Number(e.away_ms)||0),0);
     const ts=a.map(e=>Date.parse(e.timestamp)).filter(Number.isFinite);
-    out.push({學生代號:e0.participant,學校:e0.school||'',班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,...dupNote(cnt,ckOf(e0),e0.participant,'learn'),總題數:n,
+    out.push({學生代號:e0.participant,搭檔:e0.partner||'',學校:e0.school||'',班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,...dupNote(cnt,ckOf(e0),e0.participant,'learn'),總題數:n,
       第一次就答對:a.filter(e=>e.code==='CA'&&Number(e.attempt)===1).length,最後答對:fin,最後仍答錯:Math.max(0,nexts.length-fin),
       答錯次數:a.filter(e=>e.code==='WA').length,總作答時間:fmtMs(time),每題平均秒數:nexts.length?(time/nexts.length/1000).toFixed(1):'—',
-      旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',看動畫次數:e0.group==='B'?a.filter(e=>e.code==='AN').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
+      旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',看展開圖次數:(e0.group==='A'||e0.group==='B')?a.filter(e=>e.code==='AN').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
       離開畫面次數:nexts.reduce((x,e)=>x+(Number(e.away_count)||0),0),開始時間:fmtT(ts.length?Math.min(...ts):NaN),結束時間:fmtT(ts.length?Math.max(...ts):NaN),
       _k:ckOf(e0)+'|'+e0.participant+'|'+(ts.length?Math.min(...ts):0)});
   }
@@ -8044,7 +8192,7 @@ const SUM_GLOSS={
     '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。',DUP_TIP],
   learn:['第一次就答對：第一次作答就選對的題數。','最後答對：兩次機會內有答對的題數；最後仍答錯：兩次都答錯的題數。',
     '答錯次數：所有答錯的次數加總（同一題錯兩次算 2 次）。','總作答時間：每題從出現到按「下一題」的時間加總，已扣除切換到其他畫面的時間，包含看回饋的時間。',
-    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看動畫次數：在幾何展開圖學習活動中按「▶ 打開」或「◀ 闔上」的次數，只有 B 組有這個功能。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
+    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看展開圖次數：在幾何展開圖學習活動中，B 組按「打開紙板／折回盒子」、A 組按「翻開／蓋回展開圖」的次數。VR 組在 EWOVA 中操作，這裡不適用。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
 function sumData(){const k=$('sumKind').value;
   return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS,rows:learnSummary(),name:'學習活動表現'};}
 function refreshSummary(){
@@ -8063,7 +8211,7 @@ function refreshAnalysis(){
   table('clsT',['學校','班級','前測人數','前測平均','後測人數','後測平均','組別'],classes.map(x=>{const c=x.ck;
     const pre=list.filter(a=>a.ck===c&&a.phase==='pre').map(a=>a.score),post=list.filter(a=>a.ck===c&&a.phase==='post').map(a=>a.score);
     const sel=document.createElement('select');
-    [['','未定'],['A','A 組'],['B','B 組']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);});
+    [['','未定'],['A','A 組'],['B','B 組'],['V','VR 組']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);});
     sel.value=groupOf(c,fallback[c]);
     sel.onchange=()=>{classMap()[c]=sel.value;saveClassMap();refreshScores();};
     return[x.school||'—',x.class,pre.length,f1(mean(pre)),post.length,f1(mean(post)),sel];}));
@@ -8184,7 +8332,7 @@ function refreshAdmin(){
   const units=new Map();
   ev.forEach(e=>{const k=e.participant+'|'+e.session;if(!units.has(k))units.set(k,{group:e.group,ev:[]});units.get(k).ev.push(e);});
   table('sumT',['組別','場次數','完成全部題目','首次作答答對率','最終答對率','首次作答平均秒數','平均旋轉次數','每次送出平均改選','離開畫面次數'],
-    ['A','B'].map(g=>{const us=[...units.values()].filter(u=>u.group===g);
+    ['A','B','V'].filter(g=>g!=='V'||[...units.values()].some(u=>u.group==='V')).map(g=>{const us=[...units.values()].filter(u=>u.group===g);
       const per=us.map(u=>{const opened=new Set(u.ev.filter(e=>e.code==='OPEN').map(e=>e.item)).size;
         const first=u.ev.filter(e=>(e.code==='CA'||e.code==='WA')&&Number(e.attempt)===1);
         return{done:u.ev.filter(e=>e.code==='NEXT').length>=m.learn.length,
@@ -8196,7 +8344,7 @@ function refreshAdmin(){
           aw:u.ev.filter(e=>e.code==='NEXT').reduce((s,e)=>s+(Number(e.away_count)||0),0)};});
       return[g,us.length,per.filter(p=>p.done).length,pct(mean(per.map(p=>p.fa).filter(Number.isFinite))),
         pct(mean(per.map(p=>p.fin).filter(Number.isFinite))),f2(mean(per.map(p=>p.rt).filter(Number.isFinite))),
-        g==='A'?'不適用':f2(mean(per.map(p=>p.hs))),f2(mean(per.map(p=>p.ch).filter(Number.isFinite))),per.reduce((s,p)=>s+p.aw,0)];}));
+        g!=='B'?'不適用':f2(mean(per.map(p=>p.hs))),f2(mean(per.map(p=>p.ch).filter(Number.isFinite))),per.reduce((s,p)=>s+p.aw,0)];}));
   const vn={top:'上',front:'前',right:'右'};
   if(m.key==='ortho'){
     const vrow=(it,where)=>{const d=it.options.filter(o=>!o.correct);
@@ -8249,13 +8397,13 @@ function syncPhaseFields(){
   if(!learn)g.value='U';else if(g.value==='U')g.value='';
   f.disabled=learn;$('cfgFormRow').classList.toggle('off',learn);
   $('cfgPhaseNote').textContent=learn
-    ?'學習活動：請選擇這個班是 A 組或 B 組。A 組看靜態立體圖；B 組可以拖曳旋轉 3D 立體圖（幾何展開圖另可播放「打開／闔上」動畫）。'
+    ?'學習活動：請選擇這個班是 A 組、B 組或 VR 組。A 組看靜態立體圖；B 組可以拖曳旋轉 3D 立體圖（幾何展開圖另可播放「打開／闔上」動畫）；VR 組戴頭盔在 EWOVA 看訂單圖卡與模型，平板由搭檔記錄 VR 同學說出的答案。'
     :`${PHASE_NAME[$('cfgPhase').value]}：兩組的作答畫面完全相同（靜態圖、不能旋轉、不給回饋），所以不需要選組別。`;
 }
 $('cfgPhase').addEventListener('change',()=>{syncPhaseFields();autoGroup();});
 function autoGroup(){const ver=MODULES[$('cfgInst').value].version,sc=normCls($('cfgSchool').value),cl=normCls($('cfgCls').value),g=(classMaps[ver]||{})[ckc(sc,cl)];
   const hint=$('cfgHint');
-  if((g==='A'||g==='B')){if($('cfgPhase').value==='learn'&&$('cfgGroup').value!==g)$('cfgGroup').value=g;hint.textContent=`依配對分派結果，${clsName(sc,cl)} 班為 ${g} 組。`;}
+  if(isGrp(g)){if($('cfgPhase').value==='learn'&&$('cfgGroup').value!==g)$('cfgGroup').value=g;hint.textContent=`依配對分派結果，${clsName(sc,cl)} 班為 ${g} 組。`;}
   else hint.textContent='';}
 ['cfgSchool','cfgCls','cfgPhase'].forEach(id=>$(id).addEventListener('change',autoGroup));$('cfgCls').addEventListener('input',autoGroup);$('cfgSchool').addEventListener('input',autoGroup);
 $('cfgSave').onclick=()=>{
@@ -8264,7 +8412,7 @@ $('cfgSave').onclick=()=>{
   if(!CLS_RE.test(c.cls)){alert('班級代碼可以用中文、英文或數字（例如 601、六甲），不能有空格或符號，最多 20 個字。');return;}
   const ck=ckc(c.school,c.cls),cn=clsName(c.school,c.cls);
   if(c.phase!=='learn')c.group='U';
-  if(c.phase==='learn'&&!['A','B'].includes(c.group)){alert('學習活動階段必須指定 A 或 B 組。');return;}
+  if(c.phase==='learn'&&!['A','B','V'].includes(c.group)){alert('學習活動階段必須指定 A、B 或 VR 組。');return;}
   if(c.pin.length<4){alert('教師碼至少 4 個字元。');return;}
   const ver=MODULES[c.instrument].version;
   // 卷別檢查：依本機紀錄找出這班前測實際用的卷
@@ -8276,7 +8424,7 @@ $('cfgSave').onclick=()=>{
   if(c.phase==='post'&&!known&&!confirm(`這台裝置上沒有 ${cn} 班的前測紀錄，無法自動核對卷別。\n請再次確認：${cn} 班前測用的是${FORM_NAME[c.form]}，所以後測會用${FORM_NAME[otherForm(c.form)]}。正確嗎？`))return;
   // 組別檢查：依配對分派結果
   const assigned=(classMaps[ver]||{})[ck];
-  if((assigned==='A'||assigned==='B')&&c.group!=='U'&&assigned!==c.group&&
+  if(isGrp(assigned)&&c.group!=='U'&&assigned!==c.group&&
      !confirm(`依配對分派的結果，${cn} 班應該是 ${assigned} 組，但現在設定為 ${c.group} 組。\n設定錯誤會讓這班接受錯誤的實驗處理。確定要這樣設定嗎？`))return;
   if(!confirm(`請確認這台裝置的設定：\n\n${cfgSummary(c)}\n\n確認無誤再按「確定」。`))return;
   if(c.phase==='pre'){classForms[ver]=classForms[ver]||{};classForms[ver][ck]=c.form;LS.set('sp.classforms',classForms);}
@@ -8346,7 +8494,7 @@ function renderLinks(){
   const phase=$('lkPhase').value,m=MOD(),learn=phase==='learn';
   table('lkTable',['學校 班級',learn?'組別':'前測卷別','這個連結使用','連結','',''],lkRows.map((r,i)=>{
     const sel=document.createElement('select');
-    const opts=learn?[['A','A 組'],['B','B 組']]:[['F1','甲卷'],['F2','乙卷']],val=learn?r.group:r.form;
+    const opts=learn?[['A','A 組'],['B','B 組'],['V','VR 組']]:[['F1','甲卷'],['F2','乙卷']],val=learn?r.group:r.form;
     if(!val){const o=document.createElement('option');o.value='';o.textContent='請選擇';sel.append(o);}
     opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);});
     sel.value=val||'';
@@ -8412,6 +8560,307 @@ if(!glOK||typeof THREE==='undefined')show('glFail');
 else if(LINK&&LINK.bad)show('linkBad');
 else if(!config)openAdmin(true);
 else openWelcome();
+
+</script>
+<script>
+/* ---------- 幾何小工坊（學習活動的 3D 立體書外觀） ----------
+   只改「外觀」：題目、選項、送出、回饋與所有紀錄仍由原本的作答流程處理。
+   B 組：桌上的立體可拖曳旋轉、按「打開紙板／折回盒子」播放 GLB；紀錄與舊版相同（HS、AN、rotate_ms、rotate_deg、resets）。
+   A 組：同一個場景與客人，桌上立著兩張固定角度的靜態圖卡（立體、展開圖），不能轉動也不能播放。 */
+(function(){
+'use strict';
+const q=id=>document.getElementById(id);
+const ORDERS={NGP1:['corgi','練習盒','柯基師傅'],NG01:['bear','蛋糕盒','小熊'],NG02:['chicken','燈罩','母雞'],NG03:['rabbit','禮物盒','兔子'],
+  NG04:['mouse','起司盒','老鼠'],NG05:['squirrel','糖果罐','松鼠'],NG06:['monkey','茶葉罐','猴子'],NG07:['rabbit','香包','兔子'],
+  NG08:['boar','小帳篷','山豬'],NG09:['squirrel','小屋頂','松鼠'],NG10:['monkey','派對小塔','猴子']};
+let R,scene,cam,ready=false,active=false,raf=0,last=0,tt=0,popT=-0.3;
+let grad,INK,MC={},SPH,CYL,CON,pops=[],clouds=[],table,corgi,cust=null,custKind='',boxG,inner=null,G=null,TOP=0.94;
+let cards=null,rts=[],faceCache={},parts=[],starGeo,yaw=0.5,pitch=0,yawV=0,drag=null,itemTok=0,custIn=0;
+
+function T(c,o={}){const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new THREE.MeshToonMaterial({color:c,gradientMap:grad,...o}));}
+function hull(m,t=0.035){const h=new THREE.Mesh(m.geometry,INK);if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;
+  h.scale.setScalar(1+t/Math.max(0.05,s.radius*Math.max(m.scale.x,m.scale.y,m.scale.z)));m.add(h);return m;}
+function M(geo,col,pos,scl,parent,o={}){const m=new THREE.Mesh(geo,col.isMaterial?col:T(col));if(pos)m.position.set(...pos);if(scl)m.scale.set(...scl);
+  m.castShadow=true;if(o.rot)m.rotation.set(...o.rot);if(o.line!==false)hull(m,o.t);parent.add(m);return m;}
+
+const ANI={bear:{c:0xA8754C,b:0xF1D6AE,ear:'round',snout:'bear'},corgi:{c:0xF09A45,b:0xFFFFFF,ear:'point',snout:'dog',scarf:0xEF5A4C},
+ rabbit:{c:0xFAF7F5,b:0xFFE3EA,ear:'long',snout:'small'},monkey:{c:0xB97D47,b:0xFFD9C2,ear:'side',snout:'monkey',tail:'curl'},
+ boar:{c:0x91604A,b:0xD9A58E,ear:'point',snout:'pig'},chicken:{c:0xFFFFFF,b:0xFFFFFF,ear:'none',snout:'beak'},
+ squirrel:{c:0xC6834F,b:0xF6D9B5,ear:'point',snout:'small',tail:'big'},mouse:{c:0x9AA9C2,b:0xE9EEF6,ear:'mouse',snout:'small',tail:'thin'}};
+function animal(kind){
+  const a=ANI[kind],g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  M(SPH,a.c,[0,0.42,0],[0.4,0.38,0.36],body);M(SPH,a.b,[0,0.4,0.2],[0.27,0.27,0.18],body,{line:false});
+  for(const s of[-1,1]){M(SPH,a.c,[s*0.18,0.08,0.08],[0.12,0.09,0.15],body);const arm=M(SPH,a.c,[s*0.38,0.5,0.08],[0.09,0.15,0.09],body,{rot:[0,0,s*0.5]});arm.name=s<0?'armL':'armR';}
+  const head=new THREE.Group();head.position.y=0.98;body.add(head);M(SPH,a.c,[0,0,0],[0.4,0.36,0.36],head);
+  const eye=T(0x1C2333);
+  for(const s of[-1,1]){const e=M(SPH,eye,[s*0.14,0.04,0.31],[0.05,0.06,0.04],head,{line:false});e.name='eye';
+    M(SPH,T(0xFFFFFF),[s*0.14+0.015,0.065,0.345],[0.016,0.016,0.01],head,{line:false});M(SPH,T(0xFF9EA8),[s*0.24,-0.07,0.27],[0.06,0.035,0.03],head,{line:false});}
+  const sn=a.snout;
+  if(sn==='bear'){M(SPH,a.b,[0,-0.08,0.3],[0.14,0.1,0.09],head);M(SPH,eye,[0,-0.04,0.39],[0.045,0.032,0.03],head,{line:false});}
+  if(sn==='dog'){M(SPH,a.b,[0,-0.09,0.3],[0.17,0.11,0.12],head);M(SPH,eye,[0,-0.05,0.42],[0.05,0.035,0.035],head,{line:false});M(SPH,a.b,[0,0.12,0.3],[0.06,0.12,0.04],head,{line:false});}
+  if(sn==='small')M(SPH,0xFF8FA3,[0,-0.06,0.355],[0.035,0.028,0.025],head,{line:false});
+  if(sn==='monkey'){M(SPH,a.b,[0,-0.02,0.2],[0.3,0.26,0.2],head);head.children.filter(o=>o.name==='eye').forEach(e=>e.position.z=0.37);M(SPH,0xE59B7C,[0,-0.1,0.38],[0.03,0.02,0.02],head,{line:false});}
+  if(sn==='pig'){M(CYL,a.b,[0,-0.08,0.36],[0.12,0.1,0.12],head,{rot:[Math.PI/2,0,0]});
+    for(const s of[-1,1]){M(SPH,eye,[s*0.045,-0.08,0.42],[0.018,0.03,0.01],head,{line:false});M(CON,0xFFFFFF,[s*0.13,-0.12,0.33],[0.035,0.12,0.035],head,{rot:[0.3,0,s*-0.6]});}
+    for(let i=0;i<4;i++)M(CON,0x6B4434,[0,0.33-i*0.02,0.12-i*0.13],[0.05,0.13,0.05],head,{rot:[-0.5-i*0.25,0,0]});}
+  if(sn==='beak'){M(CON,0xFFC23D,[0,-0.04,0.42],[0.07,0.14,0.07],head,{rot:[Math.PI/2,0,0]});M(SPH,0xEF4B3F,[0,-0.15,0.36],[0.04,0.07,0.04],head);
+    for(let i=0;i<3;i++)M(SPH,0xEF4B3F,[0,0.36+(i===1?0.04:0),-0.08+i*0.1],[0.06,0.08,0.05],head);}
+  for(const s of[-1,1]){const e=a.ear;
+    if(e==='round'){M(SPH,a.c,[s*0.27,0.28,-0.02],[0.11,0.11,0.07],head);M(SPH,a.b,[s*0.27,0.28,0.035],[0.06,0.06,0.03],head,{line:false});}
+    if(e==='point'){M(CON,a.c,[s*0.2,0.38,-0.02],[0.11,0.24,0.08],head,{rot:[0,0,s*-0.3]});M(CON,0xFFB3C1,[s*0.2,0.36,0.035],[0.06,0.16,0.02],head,{rot:[0,0,s*-0.3],line:false});}
+    if(e==='long'){M(SPH,a.c,[s*0.12,0.5,-0.02],[0.085,0.26,0.06],head,{rot:[0,0,s*-0.12]});M(SPH,0xFFB3C1,[s*0.12,0.5,0.03],[0.045,0.19,0.02],head,{rot:[0,0,s*-0.12],line:false});}
+    if(e==='side')M(SPH,a.b,[s*0.4,0.02,0],[0.1,0.1,0.05],head,{rot:[0,s*0.6,0]});
+    if(e==='mouse'){M(SPH,a.c,[s*0.28,0.3,-0.02],[0.17,0.17,0.05],head);M(SPH,0xFFB3C1,[s*0.28,0.3,0.03],[0.11,0.11,0.02],head,{line:false});}}
+  if(kind==='chicken')for(const s of[-1,1])M(SPH,0xF2F2F2,[s*0.38,0.46,-0.02],[0.06,0.2,0.24],body,{rot:[0,0,s*0.3]});
+  if(a.scarf){M(new THREE.TorusGeometry(1,0.32,12,28),a.scarf,[0,0.72,0],[0.3,0.3,0.3],body,{rot:[Math.PI/2,0,0]});M(SPH,a.scarf,[0.14,0.62,0.27],[0.08,0.12,0.04],body);}
+  if(a.tail==='big'){const c=new THREE.CatmullRomCurve3([[0,0.3,-0.3],[0,0.75,-0.65],[0,1.2,-0.45],[0,1.15,-0.15]].map(p=>new THREE.Vector3(...p)));M(new THREE.TubeGeometry(c,24,0.17,12),a.c,null,null,body,{t:0.03});}
+  if(a.tail==='curl'||a.tail==='thin'){const c=new THREE.CatmullRomCurve3([[0,0.25,-0.3],[0.15,0.35,-0.55],[0.35,0.55,-0.5],[0.3,0.75,-0.35]].map(p=>new THREE.Vector3(...p)));M(new THREE.TubeGeometry(c,20,a.tail==='thin'?0.025:0.05,8),a.tail==='thin'?0xFFB3C1:a.c,null,null,body,{t:0.02});}
+  if(kind==='rabbit')M(SPH,0xFFFFFF,[0,0.32,-0.36],[0.12,0.12,0.12],body);
+  if(kind==='bear'||kind==='corgi')M(SPH,a.c,[0,0.35,-0.35],[0.08,0.08,0.08],body);
+  g.userData={body,head,phase:Math.random()*6,hop:0,shake:0,wave:0};return g;}
+
+function paint(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+const S=()=>new THREE.Shape();
+function cut(shape,col,depth=0.05){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.015,bevelSegments:2,curveSegments:18}),[T(col),T(0xFFFDF5)]);m.castShadow=true;m.receiveShadow=true;return m;}
+function rect(x,y,w,h,r=0.04){const s=S();s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+
+function build(){
+  const cv=q('shopCv');
+  R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0xCDEFFB);
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,100);
+  scene.add(new THREE.HemisphereLight(0xFFFFFF,0xB9D9A0,0.75));
+  const sun=new THREE.DirectionalLight(0xFFFFFF,0.75);sun.position.set(3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.bias=-0.002;scene.add(sun);
+  grad=new THREE.DataTexture(new Uint8Array([120,200,255]),3,1,THREE.LuminanceFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
+  INK=new THREE.MeshBasicMaterial({color:0x2B3A55,side:THREE.BackSide});
+  SPH=new THREE.SphereGeometry(1,28,20);CYL=new THREE.CylinderGeometry(1,1,1,24);CON=new THREE.ConeGeometry(1,1,20);
+  // 立體書
+  const BW=6.6,BD=4.6,BH=4.4,Z0=-2.4,book=new THREE.Group();scene.add(book);const cover=T(0xE5483A);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(BW+0.3,0.16,BD+0.3),cover);base.position.set(0,-0.1,Z0+BD/2);book.add(base);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(BW+0.3,BH+0.3,0.16),cover);back.position.set(0,BH/2-0.03,Z0-0.1);book.add(back);
+  const pb=new THREE.Mesh(new THREE.BoxGeometry(BW+0.1,0.1,BD+0.1),T(0xFFF9EE));pb.position.set(0,0,Z0+BD/2);book.add(pb);
+  const gt=paint(1024,720,(x,w,h)=>{x.fillStyle='#8ED46A';x.fillRect(0,0,w,h);
+    for(let i=0;i<60;i++){x.fillStyle=i%2?'rgba(255,255,255,.12)':'rgba(70,150,60,.14)';x.beginPath();x.ellipse(Math.random()*w,Math.random()*h,30+Math.random()*60,14+Math.random()*24,0,0,7);x.fill();}
+    x.fillStyle='#F4DDA6';x.beginPath();x.moveTo(w*.42,h);x.bezierCurveTo(w*.45,h*.7,w*.62,h*.55,w*.56,h*.25);x.lineTo(w*.66,h*.25);x.bezierCurveTo(w*.72,h*.55,w*.6,h*.72,w*.62,h);x.fill();
+    const fl=['#FF7A8A','#FFFFFF','#FFD447','#B59CFF'];for(let i=0;i<70;i++){const px=Math.random()*w,py=Math.random()*h;if(px>w*.38&&px<w*.7)continue;x.fillStyle=fl[i%4];for(let k=0;k<5;k++){x.beginPath();x.arc(px+Math.cos(k*1.26)*6,py+Math.sin(k*1.26)*6,5,0,7);x.fill();}x.fillStyle='#FFC93C';x.beginPath();x.arc(px,py,4,0,7);x.fill();}});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(BW,BD),new THREE.MeshToonMaterial({map:gt,gradientMap:grad}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0.052,Z0+BD/2);ground.receiveShadow=true;book.add(ground);
+  const st=paint(1024,700,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5EC2F2');g.addColorStop(1,'#CFEFFF');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#FFE27A';x.beginPath();x.arc(w*.82,h*.2,64,0,7);x.fill();x.fillStyle='rgba(255,226,122,.35)';x.beginPath();x.arc(w*.82,h*.2,96,0,7);x.fill();});
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshBasicMaterial({map:st}));sky.position.set(0,BH/2,Z0);book.add(sky);
+  const popup=(parts,x,z,d,ry=0)=>{const g=new THREE.Group();g.position.set(x,0.05,z);g.rotation.y=ry;parts.forEach(p=>g.add(p));g.userData.d=d;g.rotation.x=-Math.PI/2;book.add(g);pops.push(g);return g;};
+  const hill=(w,h,n)=>{const s=S();s.moveTo(-w/2,0);for(let i=0;i<n;i++){const x0=-w/2+w*i/n,x1=-w/2+w*(i+1)/n;s.bezierCurveTo(x0,h*(0.7+0.3*(i%2)),x1,h*(0.7+0.3*(i%2)),x1,0);}s.lineTo(-w/2,0);return s;};
+  const blob=(r,cx,cy,n=7)=>{const s=S();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,rr=r*(1+0.12*Math.sin(i*2.3));const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*0.9;i?s.quadraticCurveTo(cx+Math.cos(a-Math.PI/n)*rr*1.18,cy+Math.sin(a-Math.PI/n)*rr*1.06,x,y):s.moveTo(x,y);}return s;};
+  const cloud=(x,y,s)=>{const g=new THREE.Group();[[-0.35,0,0.28],[0,0.12,0.36],[0.38,0,0.27],[0.1,-0.08,0.3]].forEach(([a,b,r])=>{const c=S();c.absarc(a*s,b*s,r*s,0,Math.PI*2);g.add(cut(c,0xFFFFFF,0.04));});g.position.set(x,y,Z0+0.12);book.add(g);return g;};
+  clouds=[cloud(-2.1,3.4,1),cloud(0.7,3.75,0.8),cloud(2.4,2.9,0.7)];
+  popup([cut(hill(BW,1.5,3),0x6DBF52)],0,Z0+0.35,0);popup([cut(hill(BW,1.0,4),0x57AE47)],0,Z0+0.75,0.1);
+  const tree=col=>{const g=[cut(rect(-0.08,0,0.16,0.7,0.03),0x9A6A43)];const c=cut(blob(0.5,0,0.95),col,0.06);c.position.z=0.03;g.push(c);
+    for(let i=0;i<3;i++){const a=S();a.absarc(0,0,0.06,0,7);const f=cut(a,0xEF5A4C,0.02);f.position.set(-0.2+i*0.2,0.85+(i%2)*0.25,0.11);g.push(f);}return g;};
+  popup(tree(0x4FA94A),-2.7,Z0+1.25,0.2);popup(tree(0x63BE57),-2.05,Z0+0.95,0.25);popup(tree(0x4FA94A),2.75,Z0+1.4,0.3);
+  {const p=[cut(rect(-0.75,0,1.5,1.05,0.05),0xFFE3B0)];const rf=S();rf.moveTo(-0.95,0.98);rf.lineTo(0,1.75);rf.lineTo(0.95,0.98);rf.lineTo(-0.95,0.98);const r=cut(rf,0xEF5A4C,0.06);r.position.z=0.02;p.push(r);
+    const d=cut(rect(-0.2,0,0.4,0.62,0.18),0x9A6A43,0.03);d.position.z=0.06;p.push(d);
+    for(const s of[-1,1]){const w=cut(rect(s*0.5-0.16,0.5,0.32,0.32,0.08),0x8FD3F4,0.03);w.position.z=0.06;p.push(w);}
+    const ch=cut(rect(0.45,1.25,0.2,0.45,0.02),0xC9483B,0.05);ch.position.z=-0.02;p.push(ch);
+    const sg=cut(rect(-0.62,1.06,1.24,0.34,0.08),0xFFFFFF,0.03);sg.position.z=0.1;p.push(sg);
+    const tex=paint(512,128,(x,w,h)=>{x.fillStyle='#2B3A55';x.font='60px Huninn, "Noto Sans TC", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('幾何小工坊',w/2,h/2+4);});
+    const tx=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.3),new THREE.MeshBasicMaterial({map:tex,transparent:true}));tx.position.set(0,1.23,0.155);p.push(tx);
+    popup(p,1.55,Z0+1.05,0.35,-0.25);
+    if(document.fonts)document.fonts.load('40px Huninn').then(()=>{const c=tex.image.getContext('2d');c.clearRect(0,0,512,128);c.fillStyle='#2B3A55';c.font='60px Huninn, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('幾何小工坊',256,68);tex.needsUpdate=true;}).catch(()=>{});}
+  {const p=[];for(let i=0;i<7;i++){const s=S();s.moveTo(-0.07,0);s.lineTo(0.07,0);s.lineTo(0.07,0.36);s.lineTo(0,0.45);s.lineTo(-0.07,0.36);s.lineTo(-0.07,0);const k=cut(s,0xFFFFFF,0.03);k.position.x=i*0.26;p.push(k);}
+    const b=cut(rect(-0.1,0.16,1.75,0.07,0.02),0xFFFFFF,0.03);b.position.z=-0.02;p.push(b);popup(p,-2.95,Z0+1.85,0.4,0.15);}
+  // 工作檯
+  table=new THREE.Group();table.position.set(0,0.05,0.85);scene.add(table);
+  M(new THREE.CylinderGeometry(0.82,0.78,0.14,40),0xD99A5B,[0,0.82,0],null,table);M(new THREE.CylinderGeometry(0.1,0.12,0.75,16),0xB57A43,[0,0.42,0],null,table);M(new THREE.CylinderGeometry(0.42,0.48,0.08,24),0xB57A43,[0,0.04,0],null,table);
+  boxG=new THREE.Group();boxG.position.y=0.89;table.add(boxG);
+  corgi=animal('corgi');corgi.position.set(-1.45,0.05,1.0);corgi.rotation.y=0.5;scene.add(corgi);
+  const ss=S();for(let i=0;i<10;i++){const r=i%2?0.07:0.16,a=Math.PI/2+i*Math.PI/5;i?ss.lineTo(Math.cos(a)*r,Math.sin(a)*r):ss.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+  starGeo=new THREE.ExtrudeGeometry(ss,{depth:0.04,bevelEnabled:false});
+  // 拖曳旋轉（只有 B 組）：紀錄方式與原本的 3D 畫面相同
+  let t0=0,moved=false;
+  cv.addEventListener('pointerdown',e=>{if(!active||!rotOK())return;drag={x:e.clientX,y:e.clientY};moved=false;t0=Date.now();try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;
+    if(!moved){moved=true;run.rot=(run.rot||0)+1;log('HS',{hint_level:'S',rotations:run.rot});if(!isFormal())saveRun();}
+    run.rotDeg=(run.rotDeg||0)+(Math.abs(dx)+Math.abs(dy))*0.012*180/Math.PI;
+    yaw+=dx*0.012;yawV=dx*0.012;pitch=Math.max(-0.5,Math.min(0.6,pitch+dy*0.008));drag={x:e.clientX,y:e.clientY};});
+  const end=()=>{if(drag&&moved&&run){run.rotMs=(run.rotMs||0)+Date.now()-t0;saveRun();}drag=null;};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  addEventListener('resize',resize);new ResizeObserver(resize).observe(q('task'));
+  // 點選項文字也能選
+  document.querySelectorAll('#opts .opt').forEach(c=>c.addEventListener('click',e=>{if(!active||e.target.closest('button'))return;const p=c.querySelector('.pick');if(p&&!p.disabled)p.click();}));
+  q('shopPlay').onclick=playBtn;
+  q('shopReset').onclick=()=>{yaw=0.5;pitch=0;yawV=0;if(run){run.resets=(run.resets||0)+1;saveRun();}};
+  ready=true;}
+
+// ---- 訂單產品小圖（2D，兩組相同） ----
+const PI=Math.PI,fx=v=>v.toFixed(1),P=a=>a.map(p=>fx(p[0])+','+fx(p[1])).join(' ');
+function ring(n,cx,cy,rx,ry,rot){const a=[];for(let i=0;i<n;i++){const t=rot+i*2*PI/n;a.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)]);}return a;}
+function tone(hex,k){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');}
+const mid=(a,b,t=0.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function prism(n,o){const{cx=40,top=28,h=30,rx=24,ry=9,rot=0,col,topCol}=o,T=ring(n,cx,top,rx,ry,rot),B=ring(n,cx,top+h,rx,ry,rot);
+  const f=[];for(let i=0;i<n;i++){const j=(i+1)%n,m=rot+(i+0.5)*2*PI/n;if(Math.sin(m)>0.01)f.push({v:Math.sin(m),c:Math.cos(m),p:[T[i],T[j],B[j],B[i]]});}
+  f.sort((a,b)=>a.v-b.v);let s=f.map(x=>`<polygon points="${P(x.p)}" fill="${tone(col,0.86+0.14*x.c)}"/>`).join('');
+  s+=`<polygon points="${P(T)}" fill="${topCol||tone(col,1.18)}"/>`;return{s,T,B,f};}
+function pyramid(n,o){const{cx=40,base=64,h=42,rx=24,ry=9,rot=0,col}=o,B=ring(n,cx,base,rx,ry,rot),A=[cx,base-h];
+  const f=[];for(let i=0;i<n;i++){const j=(i+1)%n,m=rot+(i+0.5)*2*PI/n;f.push({v:Math.sin(m),c:Math.cos(m),p:[B[i],B[j],A]});}
+  f.sort((a,b)=>a.v-b.v);return{s:f.map(x=>`<polygon points="${P(x.p)}" fill="${tone(col,x.v>0?0.86+0.14*x.c:0.7)}"/>`).join(''),A,B,f:f.filter(x=>x.v>0)};}
+const flag=(A,c)=>`<line x1="${fx(A[0])}" y1="${fx(A[1])}" x2="${fx(A[0])}" y2="${fx(A[1]-14)}"/><polygon points="${fx(A[0])},${fx(A[1]-14)} ${fx(A[0]+12)},${fx(A[1]-10)} ${fx(A[0])},${fx(A[1]-6)}" fill="${c}"/>`;
+const faceC=f=>{const p=f.p;return[(p[0][0]+p[1][0]+p[2][0]+(p[3]?p[3][0]:p[2][0]))/(p[3]?4:3.2),(p[0][1]+p[1][1]+p[2][1]+(p[3]?p[3][1]:p[2][1]))/(p[3]?4:3.2)];};
+const PROD={
+ NGP1:()=>{const b=prism(4,{col:'#D9A86C',top:32,h:26});return b.s+`<polyline points="${P([mid(b.T[0],b.T[1]),mid(b.T[2],b.T[3])])}" stroke="#B9834A" stroke-width="5"/><polyline points="${P([mid(b.T[1],b.T[2],0.5),mid(b.T[1],b.T[2],0.5)])}"/>`;},
+ NG01:()=>{const b=prism(3,{rot:-PI/6,col:'#FFB3C7',top:32,h:28,rx:25,ry:10});const band=b.f.map(x=>P([mid(x.p[0],x.p[3]),mid(x.p[1],x.p[2])])).join(' ');
+   return b.s+`<polyline points="${band}" fill="none" stroke="#EF5A4C" stroke-width="4"/><path d="M40 30 q2 -8 7 -10" fill="none"/><circle cx="40" cy="30" r="5" fill="#EF5A4C"/>`;},
+ NG02:()=>`<line x1="40" y1="2" x2="40" y2="20"/><circle cx="40" cy="58" r="13" fill="#FFF4B8" stroke="none"/><circle cx="40" cy="55" r="6" fill="#FFFFFF"/>`+prism(5,{rot:-PI/2,col:'#FFD35A',top:20,h:28,rx:23,ry:8}).s,
+ NG03:()=>{const b=prism(4,{col:'#EF5A4C',top:32,h:28});const Y='stroke="#FFCB3D" stroke-width="4"';
+   return b.s+b.f.map(x=>`<line x1="${fx(mid(x.p[0],x.p[1])[0])}" y1="${fx(mid(x.p[0],x.p[1])[1])}" x2="${fx(mid(x.p[3],x.p[2])[0])}" y2="${fx(mid(x.p[3],x.p[2])[1])}" ${Y}/>`).join('')+
+   `<line x1="${fx(mid(b.T[0],b.T[1])[0])}" y1="${fx(mid(b.T[0],b.T[1])[1])}" x2="${fx(mid(b.T[2],b.T[3])[0])}" y2="${fx(mid(b.T[2],b.T[3])[1])}" ${Y}/><line x1="${fx(mid(b.T[1],b.T[2])[0])}" y1="${fx(mid(b.T[1],b.T[2])[1])}" x2="${fx(mid(b.T[3],b.T[0])[0])}" y2="${fx(mid(b.T[3],b.T[0])[1])}" ${Y}/>`+
+   `<ellipse cx="33" cy="26" rx="8" ry="5" fill="#FFCB3D" transform="rotate(-20 33 26)"/><ellipse cx="47" cy="26" rx="8" ry="5" fill="#FFCB3D" transform="rotate(20 47 26)"/><circle cx="40" cy="30" r="3.5" fill="#FFCB3D"/>`;},
+ NG04:()=>{const b=prism(3,{rot:-PI/6,col:'#FFCB3D',top:32,h:26,rx:25,ry:10});return b.s+b.f.map((x,k)=>{const c=faceC(x);return `<circle cx="${fx(c[0]-3+k*2)}" cy="${fx(c[1]-3)}" r="3.6" fill="#E0A300" stroke="none"/><circle cx="${fx(c[0]+5)}" cy="${fx(c[1]+6)}" r="2.4" fill="#E0A300" stroke="none"/>`;}).join('')+`<circle cx="36" cy="32" r="2.6" fill="#E0A300" stroke="none"/>`;},
+ NG05:()=>{const b=prism(6,{col:'#D6F1FF',top:30,h:30,rx:22,ry:8,topCol:'#FF8FA3'});const cs=['#EF5A4C','#FFCB3D','#7CCB5B','#B59CFF','#FF8FA3','#2B6CFF'];
+   let c='';for(let i=0;i<9;i++)c+=`<circle cx="${24+(i%3)*12+(i>5?4:0)}" cy="${42+Math.floor(i/3)*7}" r="3.6" fill="${cs[i%6]}" stroke="none"/>`;
+   return b.s+c+`<rect x="30" y="20" width="20" height="7" rx="3" fill="#FF8FA3"/>`;},
+ NG06:()=>`<ellipse cx="40" cy="60" rx="20" ry="7" fill="#5DAF45"/><rect x="20" y="24" width="40" height="36" fill="#7CCB5B" stroke="none"/><line x1="20" y1="24" x2="20" y2="60"/><line x1="60" y1="24" x2="60" y2="60"/>`+
+   `<path d="M20 36 q20 7 40 0 v12 q-20 7 -40 0z" fill="#FFF7E6"/><path d="M34 45 q6 -9 13 -4 q-6 9 -13 4z" fill="#5DAF45"/><ellipse cx="40" cy="24" rx="20" ry="7" fill="#A5DE8A"/>`,
+ NG07:()=>{const b=pyramid(3,{rot:-PI/6,col:'#B59CFF',base:64,h:40,rx:23,ry:9});return b.s+`<ellipse cx="${fx(b.A[0])}" cy="${fx(b.A[1]-6)}" rx="5" ry="6" fill="none"/><circle cx="34" cy="52" r="2" fill="#FFFFFF" stroke="none"/><circle cx="46" cy="55" r="2" fill="#FFFFFF" stroke="none"/>`;},
+ NG08:()=>{const b=pyramid(4,{col:'#FF9F43',base:64,h:42});const x=b.f.sort((a,b)=>b.c-a.c)[0].p;const m=mid(x[0],x[1]);
+   return b.s+`<polygon points="${P([mid(x[0],m,0.55),mid(x[1],m,0.55),mid(m,x[2],0.45)])}" fill="#7A4E2D"/>`+flag(b.A,'#EF5A4C');},
+ NG09:()=>`<rect x="22" y="50" width="36" height="16" fill="#FFE3B0"/><rect x="36" y="56" width="8" height="10" rx="3" fill="#9A6A43"/>`+pyramid(5,{rot:-PI/2,col:'#EF5A4C',base:52,h:36,rx:26,ry:8}).s,
+ NG10:()=>{const b=pyramid(6,{col:'#6EC6F0',base:64,h:44,rx:22,ry:8});return b.s+b.f.map(x=>{const c=faceC(x);return `<circle cx="${fx(c[0])}" cy="${fx(c[1]+4)}" r="2.6" fill="#FFCB3D" stroke="none"/>`;}).join('')+flag(b.A,'#FF8FA3');}};
+function prodSVG(id){const f=PROD[id];if(!f)return'';return `<svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#2B3A55" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${f()}</g></svg>`;}
+// ---- 聲音：用 Web Audio 即時產生（不使用外部音檔）。背景音樂與音效可分別開關，設定存在這台裝置。 ----
+let AC=null,master=null,bgmOn=true,sfxOn=true,bgmTimer=0,bgmNext=0,bgmStep=0;
+try{const v=JSON.parse(localStorage.getItem('sp.sound')||'{}');if(v.bgm===false)bgmOn=false;if(v.sfx===false)sfxOn=false;}catch(_){}
+function saveSound(){try{localStorage.setItem('sp.sound',JSON.stringify({bgm:bgmOn,sfx:sfxOn}));}catch(_){}}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=0.9;master.connect(AC.destination);}
+  if(AC.state==='suspended')AC.resume().catch(()=>{});return AC;}
+function beep(f,t,d,{type='sine',vol=0.18,glide=0,att=0.005}={}){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;
+  o.frequency.setValueAtTime(f,t);if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*glide),t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.05);}
+function hiss(t,d,f0,f1,vol=0.12){const a=ac();if(!a)return;const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl);fl.connect(g);g.connect(master);s.start(t);s.stop(t+d+0.05);}
+const N=m=>440*Math.pow(2,(m-69)/12);
+function sfx(k){if(!sfxOn)return;const a=ac();if(!a)return;const t=a.currentTime+0.01;
+  if(k==='tap') beep(880,t,0.08,{vol:0.08});
+  if(k==='pop') beep(420,t,0.18,{vol:0.14,glide:2.2});
+  if(k==='ok'){[72,76,79,84].forEach((m,i)=> beep(N(m),t+i*0.09,0.35,{type:'triangle',vol:0.16}));}
+  if(k==='star'){for(let i=0;i<6;i++) beep(N(88+((i*5)%9)),t+0.35+i*0.06,0.18,{vol:0.06});}
+  if(k==='bad'){ beep(N(64),t,0.18,{type:'triangle',vol:0.14}); beep(N(60),t+0.17,0.28,{type:'triangle',vol:0.14});}
+  if(k==='open') hiss(t,0.5,500,2600,0.1);
+  if(k==='close') hiss(t,0.5,2600,500,0.1);}
+// 背景音樂：五聲音階的音樂盒小曲（8 小節循環），音量很小
+const MEL=[72,76,79,76,74,76,72,-1, 69,72,74,72,69,67,69,-1, 72,76,79,81,79,76,74,-1, 72,74,76,74,72,69,72,-1];
+const BASS=[48,55,45,52,48,55,43,48];
+function bgmTick(){const a=AC;if(!a||!bgmOn)return;const spb=0.32;
+  while(bgmNext<a.currentTime+0.4){const i=bgmStep%MEL.length,m=MEL[i];
+    if(m>0){ beep(N(m),bgmNext,0.6,{vol:0.045}); beep(N(m+12),bgmNext,0.25,{vol:0.012});}
+    if(i%4===0) beep(N(BASS[(i/4)%BASS.length]),bgmNext,1.1,{type:'triangle',vol:0.035});
+    bgmNext+=spb;bgmStep++;}}
+function bgmStart(){if(!bgmOn||bgmTimer)return;const a=ac();if(!a)return;bgmNext=a.currentTime+0.1;bgmTimer=setInterval(bgmTick,120);}
+function bgmStop(){clearInterval(bgmTimer);bgmTimer=0;}
+function soundUI(){const m=q('sndBgm'),s=q('sndSfx');if(!m)return;m.setAttribute('aria-pressed',bgmOn);s.setAttribute('aria-pressed',sfxOn);m.classList.toggle('off',!bgmOn);s.classList.toggle('off',!sfxOn);}
+function soundInit(){const m=q('sndBgm'),s=q('sndSfx');if(!m||m.dataset.ok)return;m.dataset.ok=1;
+  m.onclick=()=>{bgmOn=!bgmOn;saveSound();soundUI();if(bgmOn&&active)bgmStart();else bgmStop();};
+  s.onclick=()=>{sfxOn=!sfxOn;saveSound();soundUI();if(sfxOn)sfx('tap');};soundUI();
+  // 瀏覽器規定：要等使用者第一次點畫面後才能出聲
+  const first=()=>{ac();if(active)bgmStart();};document.addEventListener('pointerdown',first,{once:true});
+  document.addEventListener('click',e=>{if(!(active||document.body.classList.contains('vrmode')))return;const b=e.target.closest('#task button');if(b&&!b.disabled&&b.id!=='submitBtn')sfx('tap');},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(active)bgmStart();});}
+const rotOK=()=>typeof canRotate==='function'&&canRotate();
+let lastWH='';
+function resize(){if(!ready)return;const w=innerWidth,h=innerHeight;if(lastWH!==w+'x'+h){lastWH=w+'x'+h;R.setSize(w,h,false);}cam.aspect=w/h;
+  const side=w>=820&&w>h,tk=q('task');
+  if(active&&side){const pw=tk.offsetWidth+32;visAsp=(w-pw)/h;cam.setViewOffset(w,h,pw/2,0,w,h);}
+  else{const ph=active?tk.offsetHeight+16:0;visAsp=w/h;cam.setViewOffset(w,h,0,Math.max(0,ph/2-30),w,h);}
+  cam.updateProjectionMatrix();if(active)R.render(scene,cam);}
+let visAsp=1;
+function face(kind){if(faceCache[kind])return faceCache[kind];
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(124,124);
+  const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xFFFFFF,0xC9E3B5,0.8));const l=new THREE.DirectionalLight(0xFFFFFF,0.7);l.position.set(2,4,5);s.add(l);
+  const c=new THREE.PerspectiveCamera(30,1,0.1,20);const a=animal(kind);a.rotation.y=0.35;s.add(a);a.updateMatrixWorld(true);
+  const bx=new THREE.Box3().setFromObject(a),ct=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()),dist=Math.max(sz.y,sz.x)*0.5/Math.tan(THREE.MathUtils.degToRad(15));
+  c.position.set(ct.x,ct.y+sz.y*0.06,ct.z+dist);c.lookAt(ct);r.render(s,c);
+  faceCache[kind]=r.domElement.toDataURL();r.dispose();try{r.forceContextLoss();}catch(_){}return faceCache[kind];}
+
+// ---- 題目切換 ----
+function setCustomer(kind){if(custKind===kind&&cust)return;if(cust)scene.remove(cust);
+  cust=animal(kind);cust.position.set(1.35,0.05,1.05);cust.rotation.y=-0.55;cust.scale.setScalar(0.01);custIn=0;scene.add(cust);custKind=kind;corgi.visible=kind!=='corgi';}
+function clearBox(){while(boxG.children.length)boxG.remove(boxG.children[0]);inner=null;G=null;
+  rts.forEach(t=>t.dispose());rts=[];cards=null;}
+function toon(Gx){if(Gx.toon)return;let k=0;const col=[0xFFCB3D,0xFFE08A];
+  Gx.sc.traverse(o=>{if(!o.isMesh||o.userData.edge)return;o.castShadow=true;o.material=new THREE.MeshToonMaterial({color:col[k++%2],gradientMap:grad,side:THREE.DoubleSide,skinning:!!o.isSkinnedMesh});});Gx.toon=true;}
+function snap(Gx,which){const rt=new THREE.WebGLRenderTarget(512,512);rts.push(rt);
+  const s=new THREE.Scene();s.background=new THREE.Color(0xF7FBFE);s.add(new THREE.AmbientLight(0xFFFFFF,0.55));const d=new THREE.DirectionalLight(0xFFFFFF,0.75);d.position.set(4,8,5);s.add(d);
+  const box=Gx[which],c=box.getCenter(new THREE.Vector3()),rad=box.getBoundingSphere(new THREE.Sphere()).radius*0.86;
+  const cm=new THREE.OrthographicCamera(-rad,rad,rad,-rad,0.1,100),o=GLB_VIEW[which];
+  cm.position.set(c.x+o.r*Math.sin(o.phi)*Math.sin(o.theta),c.y+o.r*Math.cos(o.phi),c.z+o.r*Math.sin(o.phi)*Math.cos(o.theta));cm.lookAt(c);
+  const par=Gx.sc.parent;if(par)par.remove(Gx.sc);const p0=Gx.sc.position.clone(),s0=Gx.sc.scale.clone();Gx.sc.position.set(0,0,0);Gx.sc.scale.setScalar(1);
+  s.add(Gx.sc);glbAt(Gx,which==='net'?Gx.dur:0);R.setRenderTarget(rt);R.render(s,cm);R.setRenderTarget(null);s.remove(Gx.sc);
+  Gx.sc.position.copy(p0);Gx.sc.scale.copy(s0);if(par)par.add(Gx.sc);glbAt(Gx,0);return rt.texture;}
+function picCard(tex,label,x,ry){const g=new THREE.Group();g.position.set(x,0,0.05);g.rotation.y=ry;
+  const back=cut(rect(-0.36,0,0.72,0.86,0.06),0xFFFFFF,0.03);back.position.z=-0.02;g.add(back);
+  const pic=new THREE.Mesh(new THREE.PlaneGeometry(0.64,0.64),new THREE.MeshBasicMaterial({map:tex}));pic.position.set(0,0.48,0.03);g.add(pic);
+  const lt=paint(256,64,(c,w,h)=>{c.fillStyle='#2B3A55';c.font='40px Huninn, "Noto Sans TC", sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,w/2,h/2+2);});
+  const lab=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.15),new THREE.MeshBasicMaterial({map:lt,transparent:true}));lab.position.set(0,0.09,0.03);g.add(lab);
+  const st=cut(rect(-0.08,-0.02,0.16,0.3,0.03),0xD99A5B,0.02);st.position.set(0,0,-0.12);st.rotation.x=-0.5;g.add(st);
+  const bt=paint(256,256,(c,w,h)=>{c.fillStyle='#FFE08A';c.fillRect(0,0,w,h);c.fillStyle='#FFCB3D';for(let y=0;y<h;y+=32)for(let x=(y/32)%2*32;x<w;x+=64)c.fillRect(x,y,32,32);
+    c.fillStyle='#fff';c.beginPath();c.arc(w/2,h/2,62,0,7);c.fill();c.fillStyle='#2B3A55';c.font='bold 92px Huninn, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',w/2,h/2+6);});
+  const bk=new THREE.Mesh(new THREE.PlaneGeometry(0.64,0.78),new THREE.MeshBasicMaterial({map:bt}));bk.position.set(0,0.44,-0.045);bk.rotation.y=Math.PI;g.add(bk);
+  boxG.add(g);return g;}
+// A 組：展開圖卡片預設背面朝上，按「翻開展開圖」才看得到（紀錄方式與 B 組的「打開／闔上」相同：AN）
+let flipT=0,flipGoal=0,netFace=0;
+function item(it){
+  if(!ready)build();
+  const o=ORDERS[it.id]||['bear','盒子','客人'],tok=++itemTok;
+  q('shopFace').src=face(o[0]);q('shopWho').textContent=o[2];
+  q('shopProd').innerHTML=prodSVG(it.id);q('shopProd').setAttribute('aria-label','訂單：'+o[1]);q('shopProd').hidden=!PROD[it.id];
+  q('shopLine').textContent=it.id==='NGP1'?'先幫我做一個練習用的盒子吧！看看桌上這個形狀。':`我想訂一個${o[1]}，就照桌上這個形狀做！`;
+  const newCust=custKind!==o[0];setCustomer(o[0]);clearBox();soundInit();if(newCust)setTimeout(()=>sfx('pop'),150);yaw=0.5;pitch=0;yawV=0;
+  const B=rotOK();q('shopCtl').hidden=false;q('shopTip').hidden=!B;q('shopReset').hidden=!B;q('shopPlay').disabled=true;q('shopPlay').textContent=B?'打開紙板':'翻開展開圖';
+  updChips();on();
+  glbLoad(it.glb,9,0.009).then(Gx=>{if(tok!==itemTok)return;toon(Gx);G=Gx;Gx.busy=false;Gx.act.paused=true;
+    if(B){glbAt(Gx,0);Gx.state=0;const all=Gx.all,sz=all.getSize(new THREE.Vector3()),k=1.45/Math.max(sz.x,sz.z,sz.y*1.3),c=all.getCenter(new THREE.Vector3());
+      inner=new THREE.Group();Gx.sc.scale.setScalar(k);Gx.sc.position.set(-c.x*k,-Gx.solid.min.y*k,-c.z*k);inner.add(Gx.sc);boxG.add(inner);q('shopPlay').disabled=false;}
+    else{const a=snap(Gx,'solid'),b=snap(Gx,'net');cards=[picCard(a,'立體',-0.4,0.18),picCard(b,'展開圖',0.4,-0.18)];cards[1].userData.ry=-0.18;netFace=0;flipT=flipGoal=0;cards[1].rotation.y=-0.18+Math.PI;q('shopPlay').disabled=false;}
+  }).catch(e=>{console.error(e);q('shopLine').textContent='桌上的模型無法載入，請重新整理頁面。';});}
+function playBtn(){if(!run)return;
+  if(!rotOK()){if(!cards||flipT!==flipGoal)return;const open=netFace===0;netFace=open?1:0;flipGoal=netFace;q('shopPlay').disabled=true;
+    sfx(open?'open':'close');run.plays=(run.plays||0)+1;log('AN',{hint_level:open?'open':'close',rotations:run.plays});if(!isFormal())saveRun();return;}
+  if(!G||!inner||G.busy)return;const open=G.state===0;
+  G.act.enabled=true;G.act.timeScale=open?1:-1;G.act.paused=false;G.busy=true;q('shopPlay').disabled=true;
+  sfx(open?'open':'close');run.plays=(run.plays||0)+1;log('AN',{hint_level:open?'open':'close',rotations:run.plays});if(!isFormal())saveRun();}
+// ---- 作答結果：角色反應與星星（星星只看作答：第一次答對 3、第二次答對 2、沒答對 1） ----
+function result(ok,done){if(!active||!run)return;
+  if(ok){cust&&(cust.userData.hop=2);burst();sfx('ok');sfx('star');}else{if(cust)cust.userData.shake=1;sfx('bad');}
+  if(done){const st=ok?(run.attempt<=1?3:2):1;run.stars=(run.stars||0)+st;saveRun();updChips();}}
+function burst(){const p=new THREE.Vector3(1.3,1.7,1.1);for(let i=0;i<18;i++){const m=new THREE.Mesh(starGeo,new THREE.MeshBasicMaterial({color:i%3?0xFFCB3D:0xFFFFFF,transparent:true}));m.position.copy(p);
+  const a=Math.random()*Math.PI*2;m.userData={v:new THREE.Vector3(Math.cos(a)*(0.6+Math.random()),2.4+Math.random()*1.6,Math.sin(a)*0.6),s:(Math.random()-.5)*10,l:1.4};scene.add(m);parts.push(m);}}
+function updChips(){if(!run)return;q('shopProg').textContent=run.stage==='practice'?'練習訂單':`第 ${run.idx+1} / ${seq().length} 張訂單`;q('shopStars').textContent=run.stars||0;}
+function on(){if(active)return;active=true;q('shop').hidden=false;document.body.classList.add('shop');soundInit();if(AC)bgmStart();resize();last=performance.now();raf=requestAnimationFrame(loop);}
+function off(){bgmStop();if(!active)return;active=false;q('shop').hidden=true;document.body.classList.remove('shop');cancelAnimationFrame(raf);}
+function loop(now){if(!active)return;const dt=Math.min(0.05,(now-last)/1000);last=now;tt+=dt;popT+=dt;
+  for(const p of pops){const k=Math.max(0,Math.min(1,(popT-p.userData.d)/0.7));const e=k===1?1:1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);p.rotation.x=-Math.PI/2*(1-e);}
+  clouds.forEach((c,i)=>c.position.x+=Math.sin(tt*0.3+i)*0.0015);
+  if(cust&&custIn<1){custIn=Math.min(1,custIn+dt*2.2);const e=1+2.2*Math.pow(custIn-1,3)+1.2*Math.pow(custIn-1,2);cust.scale.setScalar(Math.max(0.01,e));}
+  for(const a of[corgi,cust]){if(!a)continue;const u=a.userData,b=u.body;b.scale.y=1+Math.sin(tt*2.4+u.phase)*0.025;b.position.y=0;
+    if(u.hop>0){u.hop-=dt*1.6;b.position.y=Math.abs(Math.sin(u.hop*Math.PI))*0.45;}
+    u.head.rotation.y=u.shake>0?Math.sin(u.shake*22)*0.35*u.shake:Math.sin(tt*0.8+u.phase)*0.12;if(u.shake>0)u.shake-=dt;
+    const blink=(tt+u.phase)%3.6<0.12;b.traverse(o=>{if(o.name==='eye')o.scale.y=blink?0.008:0.06;});}
+  if(G&&inner){if(G.busy){G.mixer.update(dt);if(G.act.paused){G.busy=false;G.state=G.state===0?1:0;q('shopPlay').textContent=G.state?'折回盒子':'打開紙板';q('shopPlay').disabled=false;}}
+    if(!drag){yaw+=yawV;yawV*=0.92;}boxG.rotation.y=yaw;inner.rotation.x=pitch;}else boxG.rotation.y=0;
+  if(cards&&cards[1]){if(flipT!==flipGoal){flipT+=Math.sign(flipGoal-flipT)*Math.min(Math.abs(flipGoal-flipT),dt*2.2);const e=flipT<.5?2*flipT*flipT:1-Math.pow(-2*flipT+2,2)/2;
+      cards[1].rotation.y=cards[1].userData.ry+Math.PI*(1-e);cards[1].position.y=Math.sin(flipT*Math.PI)*0.25;
+      if(flipT===flipGoal){q('shopPlay').disabled=false;q('shopPlay').textContent=netFace?'蓋回展開圖':'翻開展開圖';}}}
+  for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.l-=dt;u.v.y-=5*dt;m.position.addScaledVector(u.v,dt);m.rotation.y+=u.s*dt;m.material.opacity=Math.max(0,Math.min(1,u.l*1.5));if(u.l<=0){scene.remove(m);m.material.dispose();parts.splice(i,1);}}
+  const asp=visAsp,half=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(5,1.75/(half*Math.max(0.3,asp)));
+  const t=new THREE.Vector3(0,1.05,0.95),dir=new THREE.Vector3(0,0.62,1).normalize();cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);
+  R.render(scene,cam);raf=requestAnimationFrame(loop);}
+window.SHOP={
+  on:it=>!!(it&&it.type==='glb'&&run&&run.mode==='learn'&&run.group!=='V'&&typeof glOK!=='undefined'&&glOK),
+  item,result,off,get active(){return active;},
+  sfx:k=>{soundInit();sfx(k);},
+  meta:it=>{const o=ORDERS[it.id];return o?{who:o[2],product:o[1],svg:prodSVG(it.id)}:null;},
+  stars:()=>run&&run.stars||0};
+})();
 
 </script>
 </body>
