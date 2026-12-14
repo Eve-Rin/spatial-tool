@@ -201,6 +201,37 @@ summary{cursor:pointer;font-weight:800;font-size:19px;padding:10px 0}
   .opts{gap:10px} .opt{padding:8px} .opt .pick{font-size:22px;min-height:50px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important} .opt.sel{transform:none}}
+
+/* ===== 幾何小工坊風格（v1.6）：統一字型、配色與按鈕；只改外觀，不改題目與流程 ===== */
+:root{--ink:#2B3A55;--muted:#5E6A82;--line:#DCE6F0;--shadow:#D2DEEA;--sky:#CDEFFB;
+  --blue:#2B6CFF;--blue-dark:#1C4DBE;--blue-soft:#EAF3FF;--red:#EF5A4C;--red-soft:#FFE7E4;--yellow:#FFCB3D;--yellow-soft:#FFF4D6;
+  --green:#3DAA5C;--green-soft:#E3F7E8;--teal:#2B6CFF;--teal-soft:#EAF3FF;--paper:#F3FBFF}
+body{font-family:Huninn,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221440%22%20height%3D%22180%22%20viewBox%3D%220%200%201440%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2090%20Q180%2020%20380%2070%20T760%2060%20T1140%2050%20T1440%2070%20V180%20H0Z%22%20fill%3D%22%23BCD6A9%22/%3E%3Cpath%20d%3D%22M0%20130%20Q240%2080%20520%20118%20T1000%20105%20T1440%20115%20V180%20H0Z%22%20fill%3D%22%239CC28A%22/%3E%3C/svg%3E") center bottom/100% 150px no-repeat,linear-gradient(#9FDCF7 0,#D6F0FB 360px,#F2FAFE 900px) ;background-color:#F2FAFE;min-height:100vh}
+main{padding-bottom:40px}
+body{padding-bottom:150px}
+@media (max-width:480px){header h1{font-size:21px;letter-spacing:0;white-space:nowrap}.brand{gap:8px}.brand svg{width:34px;height:34px}#adminBtn,#guideBtn{padding:4px 10px;font-size:13px;min-height:36px}}
+.credit{position:relative;z-index:1}
+header h1,h2,h3,.seatask,.classtag,.seatlbl,.qrt,.donesync,.big,.stag,button{font-weight:400}
+header h1{font-size:26px;letter-spacing:.04em}
+.brand svg{filter:drop-shadow(0 3px 0 rgba(43,58,85,.15))}
+#adminBtn,#guideBtn{background:#fff;color:var(--ink);border:0;box-shadow:0 3px 0 rgba(43,58,85,.16)}
+section{border:0;border-radius:28px;box-shadow:0 6px 0 rgba(43,58,85,.12),0 12px 30px rgba(43,58,85,.07)}
+button{box-shadow:0 5px 0 var(--blue-dark)}
+#startBtn,#seatNext,#seatYes,#submitBtn,#nextBtn,#finishBtn,#doneClose{background:var(--red);box-shadow:0 5px 0 #B93C31}
+#submitBtn:disabled{background:#C9CFDA;box-shadow:0 5px 0 #A5ADBB}
+input,select{border:2px solid #CBD8E6;border-radius:16px}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,255,.15)}
+.classtag{background:#FFF1C9;color:var(--ink)}
+.opt{border-radius:22px}
+.opt.sel{box-shadow:inset 0 0 0 3px var(--yellow)}
+.script{border-left:0;border-radius:18px;background:var(--yellow-soft)}
+.script.current{background:var(--blue-soft)}
+.gbox{border-radius:18px}
+table{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+th{background:#EAF3FF;color:var(--ink)}
+.sumwrap{border-radius:16px}
+.qrin{border-radius:28px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -249,6 +280,46 @@ body.shop #submitBtn:disabled{background:#C9CFDA;box-shadow:0 5px 0 #A5ADBB}
 body.shop #feedback{font-size:18px;min-height:0;margin:8px 2px 0}
 .donestars{font-size:22px;font-weight:800;color:#C98A00}
 @media (max-width:360px){body.shop .opts{grid-template-columns:1fr}}
+/* 通關慶祝 */
+.fin{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:12px;pointer-events:none}
+.fin.flat{background:linear-gradient(#9FDCF7,#E8F7FD);align-items:center;pointer-events:auto}
+.finbox{pointer-events:auto;width:min(560px,100%);background:#fff;border-radius:28px;padding:18px 18px 16px;text-align:center;box-shadow:0 6px 0 rgba(43,58,85,.16),0 12px 30px rgba(43,58,85,.15);
+  font-family:Huninn,"Noto Sans TC",sans-serif;color:#2B3A55;animation:finIn .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes finIn{from{transform:translateY(40px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+
+.fins{font-size:18px;margin:4px 0 8px}
+.finstar{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px;margin:4px 0}.finstar b{font-size:34px;color:#E0A300;font-weight:400;min-width:1.6em}
+.finl{font-size:14px;color:#6B7690;margin:6px 0 4px}
+.finprods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.fp{background:#FFF7E6;border-radius:14px;aspect-ratio:1;display:grid;place-items:center;animation:fpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.fin.flat .fp{animation:fpop .5s cubic-bezier(.3,1.6,.5,1) both,fbob 1.6s ease-in-out 1.4s infinite}
+.fp svg{width:86%;height:86%}
+@keyframes fpop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+@keyframes fbob{50%{transform:translateY(-6px) rotate(3deg)}}
+#finOk{width:100%;margin:0;min-height:56px;font-size:22px;background:#EF5A4C;box-shadow:0 5px 0 #B93C31}
+@media (min-width:820px) and (orientation:landscape){.fin:not(.flat){justify-content:flex-end;align-items:center;padding:16px}.fin:not(.flat) .finbox{width:min(460px,44vw)}}
+/* 標題字型 */
+@font-face{font-family:"Mochiy Pop One";font-weight:400;src:url(data:font/woff;base64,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) format("woff");font-display:block}
+
+.shoptitle,.introtitle,.fint{font-family:"Mochiy Pop One",Huninn,"Noto Sans TC",sans-serif;font-weight:400}
+.shoptitle{position:absolute;left:0;right:0;top:58px;z-index:2;display:flex;justify-content:center;pointer-events:none;animation:ttIn .8s cubic-bezier(.3,1.6,.5,1) both,ttFloat 2.6s ease-in-out .8s infinite}
+.paper{display:inline-block;background:#FFF9EE;border-radius:18px;padding:8px 24px 4px;box-shadow:0 5px 0 #E8D9BC,0 8px 16px rgba(43,58,85,.14);transform:rotate(-2deg)}
+.ttl{display:block;width:min(64vw,290px);height:auto;overflow:visible}
+@keyframes ttIn{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ttFloat{50%{transform:translateY(-8px) rotate(-1deg)}}
+.introtitle{display:none;margin:0 0 10px;text-align:center}.introtitle .ttl{width:min(56vw,230px)}
+.intro.flat .introtitle{display:block}
+.fint{text-align:center;margin:0 0 4px}.fint .ttl{width:min(54vw,220px)}
+@media (min-width:820px) and (orientation:landscape){.shoptitle{right:calc(min(460px,44vw) + 32px)}}
+/* 開場引導 */
+.intro .finbox{position:relative;text-align:left;padding:18px 18px 16px}
+.introsay{display:flex;gap:12px;align-items:center;margin:4px 0 10px}
+.introsay img{flex:none;width:76px;height:76px;border-radius:50%;background:#FFF1C9}
+.introsay p{margin:0;background:#FFF7E6;border-radius:20px;padding:12px 16px;font-size:20px;line-height:1.55;flex:1}
+.introdots{display:flex;justify-content:center;gap:8px;margin:0 0 12px}.introdots i{width:10px;height:10px;border-radius:50%;background:#DCE6F0}.introdots i.on{background:#EF5A4C;width:26px;border-radius:999px}
+#introNext{width:100%;margin:0;min-height:56px;font-size:22px;background:#EF5A4C;box-shadow:0 5px 0 #B93C31}
+.introskip{position:absolute;right:12px;top:-46px;margin:0;min-height:38px;padding:4px 16px;font-size:15px;background:#fff;color:#2B3A55;box-shadow:0 3px 0 rgba(43,58,85,.16)}
+.intro.flat .introskip{top:12px}.intro.flat .finbox{padding-top:52px}
 /* VR 組：平板記錄畫面（可與投影畫面分割並排） */
 .vrhead,.vrswap{background:#F3F8FF;border-radius:22px;padding:14px 16px;margin:0 0 10px}
 .vrtop{display:flex;gap:12px;align-items:center}
@@ -564,7 +635,7 @@ body.shop .agreetip{font-size:14px;color:#6B7690}
   <div id="vrSwap" class="vrswap" hidden><p class="vrswapt">換人囉！</p><p id="vrSwapMsg"></p><button id="vrSwapBtn" type="button">已經交換好了，開始第 6 張</button></div>
   <p id="prompt"></p>
   <div id="shopCtl" class="shopctl" hidden><button id="shopPlay" type="button">打開紙板</button><button id="shopReset" type="button" aria-label="回到原本的角度" title="回到原本的角度">↺</button></div>
-  <p id="shopTip" class="shoptip" hidden>在上面的桌子用手指拖曳，可以把盒子轉一轉。</p>
+  <p id="shopTip" class="shoptip" hidden>在上面的桌子用手指拖曳，可以把包裝盒轉一轉。</p>
   <div class="views" id="views"></div>
   <p id="rotTip" class="tip" hidden>按住積木拖曳可以轉動，按 ↺ 回到原本的角度。</p>
   <div class="opts" id="opts"></div>
@@ -609,7 +680,21 @@ body.shop .agreetip{font-size:14px;color:#6B7690}
   <p>請改用較新的 Chrome、Edge 或 Safari 開啟此檔案。</p>
 </section>
 </main>
-<div id="shop" hidden><canvas id="shopCv" aria-label="幾何小工坊 3D 場景"></canvas><div class="shoptop"><span class="chip" id="shopProg"></span><span class="sndbox"><button type="button" class="chip snd" id="sndBgm" aria-pressed="true" title="背景音樂" aria-label="背景音樂"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="sndt">音樂</span></button><button type="button" class="chip snd" id="sndSfx" aria-pressed="true" title="音效" aria-label="音效"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="sndt">音效</span></button></span><span class="chip" aria-label="星星數"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFCB3D" stroke="#E0A300" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="shopStars">0</span></span></div></div>
+<div id="fin" class="fin" hidden role="dialog" aria-label="任務完成"><div class="finbox">
+  <div class="fint"><div class="paper"><svg class="ttl" viewBox="0 0 520 92" role="img" aria-label="任務完成！"><text x="264" y="70" text-anchor="middle" font-family="&quot;Mochiy Pop One&quot;,Huninn,sans-serif" font-size="62" letter-spacing="8" fill="#EF5A4C">任務完成！</text></svg></div></div>
+  <p class="fins">森林的客人都收到包裝盒了，謝謝你，小小工坊師傅！</p>
+  <p class="finstar" id="finStarsRow"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFCB3D" stroke="#E0A300" stroke-width="1.5" stroke-linejoin="round"/></svg>收集到 <b id="finStars">0</b> 顆星星</p>
+  <p class="finl">你完成的訂單</p><div class="finprods" id="finProds"></div>
+  <button type="button" id="finOk">好耶！</button>
+</div></div>
+<div id="intro" class="fin intro" hidden role="dialog" aria-label="開場說明"><div class="finbox">
+  <button type="button" id="introSkip" class="introskip">跳過</button>
+  <div class="introtitle"><div class="paper"><svg class="ttl" viewBox="0 0 660 132" role="img" aria-label="幾何小工坊"><text x="337" y="98" text-anchor="middle" font-family="&quot;Mochiy Pop One&quot;,Huninn,sans-serif" font-size="88" letter-spacing="14" fill="#EF5A4C">幾何小工坊</text></svg></div></div>
+  <div class="introsay"><img id="introFace" alt="柯基師傅"><p id="introText"></p></div>
+  <div class="introdots" id="introDots"></div>
+  <button type="button" id="introNext">下一步</button>
+</div></div>
+<div id="shop" hidden><div id="shopTitle" class="shoptitle" hidden aria-hidden="true"><div class="paper"><svg class="ttl" viewBox="0 0 660 132" role="img" aria-label="幾何小工坊"><text x="337" y="98" text-anchor="middle" font-family="&quot;Mochiy Pop One&quot;,Huninn,sans-serif" font-size="88" letter-spacing="14" fill="#EF5A4C">幾何小工坊</text></svg></div></div><canvas id="shopCv" aria-label="幾何小工坊 3D 場景"></canvas><div class="shoptop"><span class="chip" id="shopProg"></span><span class="sndbox"><button type="button" class="chip snd" id="sndBgm" aria-pressed="true" title="背景音樂" aria-label="背景音樂"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="sndt">音樂</span></button><button type="button" class="chip snd" id="sndSfx" aria-pressed="true" title="音效" aria-label="音效"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="sndt">音效</span></button></span><span class="chip" aria-label="星星數"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFCB3D" stroke="#E0A300" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="shopStars">0</span></span></div></div>
 
 <footer class="credit"><span>研究者：Lin,Chih-Yi(Eve)</span><span>聯絡信箱：<a href="mailto:huhurin@gmail.com">huhurin@gmail.com</a></span><span id="verTag"></span><span id="syncDot"></span><span class="license">© 2026 Lin, Chih-Yi (Eve)。本工具僅供教育研究使用，未經作者書面同意，請勿重製、修改、散布或作商業用途。</span></footer>
 
@@ -7134,7 +7219,7 @@ var qrcode = function() {
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-1.5.0';
+const TOOL_VERSION='spatial-1.8.2';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -7969,7 +8054,8 @@ function afterDone(st){
 function advance(){
   if(run.stage==='practice'){run.stage='formal';run.idx=0;run.evi=0;showItem();return;}
   run.idx++;
-  if(run.idx>=seq().length){const st=run.mode==='learn'&&run.stars?run.stars:0;run=null;LS.del('sp.run');show('done');afterDone(st);return;}
+  if(run.idx>=seq().length){const st=run.mode==='learn'&&run.stars?run.stars:0,fin=typeof SHOP!=='undefined'&&run.mode==='learn'&&(SHOP.active||isVR());
+    if(fin)SHOP.finale(st,isVR());run=null;LS.del('sp.run');show('done');afterDone(st);return;}
   showItem();
 }
 
@@ -8030,8 +8116,12 @@ function startRun(id,partner){
   run={participant:id,group:config.group,cls:config.cls,school:config.school||'',mode,inst:config.instrument,form:mode==='learn'?'':deviceForm(config),
     session:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
     stage:'practice',idx:0,attempt:0,wrong:[],evi:0,partner:mode==='learn'?(partner||''):'',agree:[false,false]};
+  // 學習活動開場引導（第一題出現前播放）
+  if(typeof SHOP!=='undefined'&&mode==='learn'){const first=seq0();const vr=isVR();
+    if(vr||SHOP.on(first)){SHOP.intro(run,()=>showItem(),vr);return;}}
   showItem();
-};
+}
+function seq0(){return run.stage==='practice'?(RMOD().learnPractice||RMOD().practice):seq()[0];};
 $('resumeBtn').onclick=()=>{
   if(run.itemDone){if(!isTest())log('NEXT',{rt_ms:'',rotations:''});advance();}
   else showItem(true);
@@ -8192,7 +8282,7 @@ const SUM_GLOSS={
     '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。',DUP_TIP],
   learn:['第一次就答對：第一次作答就選對的題數。','最後答對：兩次機會內有答對的題數；最後仍答錯：兩次都答錯的題數。',
     '答錯次數：所有答錯的次數加總（同一題錯兩次算 2 次）。','總作答時間：每題從出現到按「下一題」的時間加總，已扣除切換到其他畫面的時間，包含看回饋的時間。',
-    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看展開圖次數：在幾何展開圖學習活動中，B 組按「打開紙板／折回盒子」、A 組按「翻開／蓋回展開圖」的次數。VR 組在 EWOVA 中操作，這裡不適用。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
+    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看展開圖次數：在幾何展開圖學習活動中，B 組按「打開紙板／折回包裝盒」、A 組按「翻開／蓋回展開圖」的次數。VR 組在 EWOVA 中操作，這裡不適用。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
 function sumData(){const k=$('sumKind').value;
   return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS,rows:learnSummary(),name:'學習活動表現'};}
 function refreshSummary(){
@@ -8565,7 +8655,7 @@ else openWelcome();
 <script>
 /* ---------- 幾何小工坊（學習活動的 3D 立體書外觀） ----------
    只改「外觀」：題目、選項、送出、回饋與所有紀錄仍由原本的作答流程處理。
-   B 組：桌上的立體可拖曳旋轉、按「打開紙板／折回盒子」播放 GLB；紀錄與舊版相同（HS、AN、rotate_ms、rotate_deg、resets）。
+   B 組：桌上的立體可拖曳旋轉、按「打開紙板／折回包裝盒」播放 GLB；紀錄與舊版相同（HS、AN、rotate_ms、rotate_deg、resets）。
    A 組：同一個場景與客人，桌上立著兩張固定角度的靜態圖卡（立體、展開圖），不能轉動也不能播放。 */
 (function(){
 'use strict';
@@ -8575,7 +8665,7 @@ const ORDERS={NGP1:['corgi','練習盒','柯基師傅'],NG01:['bear','蛋糕盒'
   NG08:['boar','小帳篷','山豬'],NG09:['squirrel','小屋頂','松鼠'],NG10:['monkey','派對小塔','猴子']};
 let R,scene,cam,ready=false,active=false,raf=0,last=0,tt=0,popT=-0.3;
 let grad,INK,MC={},SPH,CYL,CON,pops=[],clouds=[],table,corgi,cust=null,custKind='',boxG,inner=null,G=null,TOP=0.94;
-let cards=null,rts=[],faceCache={},parts=[],starGeo,yaw=0.5,pitch=0,yawV=0,drag=null,itemTok=0,custIn=0;
+let backHinge=null,cards=null,rts=[],faceCache={},parts=[],starGeo,yaw=0.5,pitch=0,yawV=0,drag=null,itemTok=0,custIn=0;
 
 function T(c,o={}){const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new THREE.MeshToonMaterial({color:c,gradientMap:grad,...o}));}
 function hull(m,t=0.035){const h=new THREE.Mesh(m.geometry,INK);if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();const s=m.geometry.boundingSphere;
@@ -8661,13 +8751,13 @@ function build(){
     const d=cut(rect(-0.2,0,0.4,0.62,0.18),0x9A6A43,0.03);d.position.z=0.06;p.push(d);
     for(const s of[-1,1]){const w=cut(rect(s*0.5-0.16,0.5,0.32,0.32,0.08),0x8FD3F4,0.03);w.position.z=0.06;p.push(w);}
     const ch=cut(rect(0.45,1.25,0.2,0.45,0.02),0xC9483B,0.05);ch.position.z=-0.02;p.push(ch);
-    const sg=cut(rect(-0.62,1.06,1.24,0.34,0.08),0xFFFFFF,0.03);sg.position.z=0.1;p.push(sg);
-    const tex=paint(512,128,(x,w,h)=>{x.fillStyle='#2B3A55';x.font='60px Huninn, "Noto Sans TC", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('幾何小工坊',w/2,h/2+4);});
-    const tx=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.3),new THREE.MeshBasicMaterial({map:tex,transparent:true}));tx.position.set(0,1.23,0.155);p.push(tx);
     popup(p,1.55,Z0+1.05,0.35,-0.25);
-    if(document.fonts)document.fonts.load('40px Huninn').then(()=>{const c=tex.image.getContext('2d');c.clearRect(0,0,512,128);c.fillStyle='#2B3A55';c.font='60px Huninn, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('幾何小工坊',256,68);tex.needsUpdate=true;}).catch(()=>{});}
+}
   {const p=[];for(let i=0;i<7;i++){const s=S();s.moveTo(-0.07,0);s.lineTo(0.07,0);s.lineTo(0.07,0.36);s.lineTo(0,0.45);s.lineTo(-0.07,0.36);s.lineTo(-0.07,0);const k=cut(s,0xFFFFFF,0.03);k.position.x=i*0.26;p.push(k);}
     const b=cut(rect(-0.1,0.16,1.75,0.07,0.02),0xFFFFFF,0.03);b.position.z=-0.02;p.push(b);popup(p,-2.95,Z0+1.85,0.4,0.15);}
+  // 書背那一頁可以闔起來（開場動畫用）
+  backHinge=new THREE.Group();backHinge.position.set(0,0.05,Z0);book.add(backHinge);
+  [back,sky,...clouds].forEach(o=>{book.remove(o);o.position.y-=0.05;o.position.z-=Z0;backHinge.add(o);});
   // 工作檯
   table=new THREE.Group();table.position.set(0,0.05,0.85);scene.add(table);
   M(new THREE.CylinderGeometry(0.82,0.78,0.14,40),0xD99A5B,[0,0.82,0],null,table);M(new THREE.CylinderGeometry(0.1,0.12,0.75,16),0xB57A43,[0,0.42,0],null,table);M(new THREE.CylinderGeometry(0.42,0.48,0.08,24),0xB57A43,[0,0.04,0],null,table);
@@ -8746,7 +8836,8 @@ function sfx(k){if(!sfxOn)return;const a=ac();if(!a)return;const t=a.currentTime
   if(k==='star'){for(let i=0;i<6;i++) beep(N(88+((i*5)%9)),t+0.35+i*0.06,0.18,{vol:0.06});}
   if(k==='bad'){ beep(N(64),t,0.18,{type:'triangle',vol:0.14}); beep(N(60),t+0.17,0.28,{type:'triangle',vol:0.14});}
   if(k==='open') hiss(t,0.5,500,2600,0.1);
-  if(k==='close') hiss(t,0.5,2600,500,0.1);}
+  if(k==='close') hiss(t,0.5,2600,500,0.1);
+  if(k==='win'){[60,64,67,72].forEach((m,i)=>beep(N(m),t+i*0.12,0.22,{type:'triangle',vol:0.15}));[72,76,79,84].forEach(m=>beep(N(m),t+0.55,0.9,{type:'triangle',vol:0.09}));for(let i=0;i<8;i++)beep(N(84+(i*7)%12),t+0.6+i*0.07,0.2,{vol:0.05});}}
 // 背景音樂：五聲音階的音樂盒小曲（8 小節循環），音量很小
 const MEL=[72,76,79,76,74,76,72,-1, 69,72,74,72,69,67,69,-1, 72,76,79,81,79,76,74,-1, 72,74,76,74,72,69,72,-1];
 const BASS=[48,55,45,52,48,55,43,48];
@@ -8765,10 +8856,62 @@ function soundInit(){const m=q('sndBgm'),s=q('sndSfx');if(!m||m.dataset.ok)retur
   const first=()=>{ac();if(active)bgmStart();};document.addEventListener('pointerdown',first,{once:true});
   document.addEventListener('click',e=>{if(!(active||document.body.classList.contains('vrmode')))return;const b=e.target.closest('#task button');if(b&&!b.disabled&&b.id!=='submitBtn')sfx('tap');},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(active)bgmStart();});}
+// ---- 通關慶祝：最後一題作答紀錄完成後才出現，不影響任何作答時間；A、B 組相同，VR 組平板只顯示 2D 版本 ----
+let finOn=false,finCrew=[],finT=0,finNext=0;
+function finale(st,flat){
+  const fin=q('fin');if(!fin)return;finOn=!flat;
+  const items=(typeof MODULES!=='undefined'&&MODULES.net&&MODULES.net.learn)?MODULES.net.learn:[];
+  q('finProds').innerHTML=items.map((it,i)=>`<div class="fp" style="animation-delay:${0.6+i*0.08}s">${prodSVG(it.id)}</div>`).join('');
+  q('finStarsRow').hidden=!st;q('finStars').textContent='0';
+  fin.hidden=false;fin.classList.toggle('flat',!!flat);
+  if(st){let n=0;const iv=setInterval(()=>{n=Math.min(st,n+Math.max(1,Math.round(st/24)));q('finStars').textContent=n;if(n>=st)clearInterval(iv);},45);}
+  sfx('win');
+  q('finOk').onclick=()=>{fin.hidden=true;finOn=false;finCrew.forEach(a=>scene&&scene.remove(a));finCrew=[];if(table)table.visible=true;if(corgi)corgi.visible=true;off();};
+  if(flat||!ready)return;
+  // 3D：客人和柯基師傅排成一排，輪流跳起來揮手，彩色紙花一直噴
+  q('task').hidden=true;table.visible=false;corgi.visible=false;if(cust){scene.remove(cust);cust=null;custKind='';}
+  const kinds=['bear','chicken','rabbit','corgi','mouse','squirrel','monkey','boar'];
+  finCrew=kinds.map((k,i)=>{const a=animal(k),x=-2.45+i*0.7;a.position.set(x,0.05,0.75+Math.abs(x)*-0.12);a.rotation.y=-x*0.12;a.scale.setScalar(0.01);a.userData.inT=-i*0.12;scene.add(a);return a;});
+  finT=0;finNext=0.4;resize();setTimeout(resize,700);}
+function confetti(){const cols=[0xEF5A4C,0xFFCB3D,0x2B6CFF,0x3DAA5C,0xFF8FA3,0xB59CFF];
+  for(let i=0;i<14;i++){const m=new THREE.Mesh(i%3?new THREE.PlaneGeometry(0.09,0.05):starGeo,new THREE.MeshBasicMaterial({color:cols[i%6],transparent:true,side:THREE.DoubleSide}));
+    if(!(i%3))m.scale.setScalar(0.7);m.position.set((Math.random()-0.5)*5,0.4,0.4+Math.random()*0.8);const a=Math.random()*Math.PI*2;
+    m.userData={v:new THREE.Vector3(Math.cos(a)*0.8,3.4+Math.random()*1.4,Math.sin(a)*0.4),s:(Math.random()-.5)*12,l:1.8};scene.add(m);parts.push(m);}}
+// ---- 開場引導：在第一題出現之前播放，不影響任何作答時間 ----
+let introOn=false,introT=0,introSnd=0,introCb=null,introI=0,introS=[];
+function introSteps(r,flat){const pair=!!r.partner;
+  if(flat)return['歡迎來到幾何小工坊！我是柯基師傅。今天要幫森林裡的動物客人做包裝盒。',
+    '戴頭盔的同學：在 EWOVA 看訂單圖卡，叫出卡片上寫的模型，轉一轉、打開看看，再說出你的答案。',
+    '拿平板的同學：按下 VR 同學說的答案。兩個人都同意才能送出，回饋要唸給戴頭盔的同學聽。',
+    (pair?'第 5 張訂單做完後，兩個人要交換。':'')+'每張訂單有 2 次機會。先來做一張練習訂單吧！'];
+  const s=['歡迎來到幾何小工坊！我是柯基師傅。','森林裡的動物客人會來訂做各種形狀的包裝盒。請你看清楚桌上的形狀，幫客人選出正確答案。',
+    r.group==='B'?'桌上的包裝盒可以用手指拖曳，轉一轉看看；按「打開紙板」，就能看它攤開成展開圖，再按一次會折回去。'
+               :'桌上會放兩張圖卡：一張是立體圖；另一張是展開圖，一開始是蓋著的，按「翻開展開圖」就看得到。'];
+  if(pair)s.push('你們兩個人要一起討論，選好答案後，兩個人都按「我同意」才能交貨喔！');
+  s.push('每張訂單有 2 次機會，答對就能得到星星。先來做一張練習訂單吧！');return s;}
+function introShow(){const n=introS.length;q('introText').textContent=introS[introI];
+  q('introDots').innerHTML=introS.map((_,i)=>`<i class="${i===introI?'on':''}"></i>`).join('');
+  q('introNext').textContent=introI===n-1?'開始！':'下一步';}
+function introEnd(){const box=q('intro');if(box.hidden&&!introOn)return;box.hidden=true;q('shopTitle').hidden=true;
+  if(introOn){introOn=false;backHinge.rotation.x=0;popT=Math.max(popT,3);corgi.position.set(-1.45,0.05,1.0);corgi.rotation.y=0.5;corgi.scale.setScalar(1);corgi.userData.wave=0;}
+  const cb=introCb;introCb=null;cb&&cb();}
+function intro(r,done,flat){
+  const box=q('intro');introCb=done;introS=introSteps(r,flat);introI=0;introShow();
+  box.classList.toggle('flat',!!flat);q('introFace').hidden=!!flat;
+  q('introNext').onclick=()=>{sfx('tap');if(introI<introS.length-1){introI++;introShow();}else introEnd();};
+  q('introSkip').onclick=()=>introEnd();
+  if(flat){box.hidden=false;return;}
+  if(!ready)build();
+  q('introFace').src=face('corgi');
+  if(cust){scene.remove(cust);cust=null;custKind='';}clearBox();
+  introOn=true;introT=0;introSnd=0;backHinge.rotation.x=Math.PI/2;popT=-1.5;
+  corgi.visible=true;corgi.position.set(0,0.05,1.35);corgi.rotation.y=0;corgi.scale.setScalar(0.01);
+  q('shopProg').textContent='幾何小工坊';q('shopStars').textContent=r.stars||0;
+  box.hidden=true;on();q('task').hidden=true;resize();}
 const rotOK=()=>typeof canRotate==='function'&&canRotate();
 let lastWH='';
 function resize(){if(!ready)return;const w=innerWidth,h=innerHeight;if(lastWH!==w+'x'+h){lastWH=w+'x'+h;R.setSize(w,h,false);}cam.aspect=w/h;
-  const side=w>=820&&w>h,tk=q('task');
+  const side=w>=820&&w>h,tk=finOn?q('fin').firstElementChild:introOn?q('intro').firstElementChild:q('task');
   if(active&&side){const pw=tk.offsetWidth+32;visAsp=(w-pw)/h;cam.setViewOffset(w,h,pw/2,0,w,h);}
   else{const ph=active?tk.offsetHeight+16:0;visAsp=w/h;cam.setViewOffset(w,h,0,Math.max(0,ph/2-30),w,h);}
   cam.updateProjectionMatrix();if(active)R.render(scene,cam);}
@@ -8810,10 +8953,10 @@ function picCard(tex,label,x,ry){const g=new THREE.Group();g.position.set(x,0,0.
 let flipT=0,flipGoal=0,netFace=0;
 function item(it){
   if(!ready)build();
-  const o=ORDERS[it.id]||['bear','盒子','客人'],tok=++itemTok;
+  const o=ORDERS[it.id]||['bear','包裝盒','客人'],tok=++itemTok;
   q('shopFace').src=face(o[0]);q('shopWho').textContent=o[2];
   q('shopProd').innerHTML=prodSVG(it.id);q('shopProd').setAttribute('aria-label','訂單：'+o[1]);q('shopProd').hidden=!PROD[it.id];
-  q('shopLine').textContent=it.id==='NGP1'?'先幫我做一個練習用的盒子吧！看看桌上這個形狀。':`我想訂一個${o[1]}，就照桌上這個形狀做！`;
+  q('shopLine').textContent=it.id==='NGP1'?'先幫我做一個練習用的包裝盒吧！看看桌上這個形狀。':`我想訂一個${o[1]}，就照桌上這個形狀做！`;
   const newCust=custKind!==o[0];setCustomer(o[0]);clearBox();soundInit();if(newCust)setTimeout(()=>sfx('pop'),150);yaw=0.5;pitch=0;yawV=0;
   const B=rotOK();q('shopCtl').hidden=false;q('shopTip').hidden=!B;q('shopReset').hidden=!B;q('shopPlay').disabled=true;q('shopPlay').textContent=B?'打開紙板':'翻開展開圖';
   updChips();on();
@@ -8836,28 +8979,38 @@ function burst(){const p=new THREE.Vector3(1.3,1.7,1.1);for(let i=0;i<18;i++){co
   const a=Math.random()*Math.PI*2;m.userData={v:new THREE.Vector3(Math.cos(a)*(0.6+Math.random()),2.4+Math.random()*1.6,Math.sin(a)*0.6),s:(Math.random()-.5)*10,l:1.4};scene.add(m);parts.push(m);}}
 function updChips(){if(!run)return;q('shopProg').textContent=run.stage==='practice'?'練習訂單':`第 ${run.idx+1} / ${seq().length} 張訂單`;q('shopStars').textContent=run.stars||0;}
 function on(){if(active)return;active=true;q('shop').hidden=false;document.body.classList.add('shop');soundInit();if(AC)bgmStart();resize();last=performance.now();raf=requestAnimationFrame(loop);}
-function off(){bgmStop();if(!active)return;active=false;q('shop').hidden=true;document.body.classList.remove('shop');cancelAnimationFrame(raf);}
+function off(){if(finOn||introOn)return;bgmStop();if(!active)return;active=false;q('shop').hidden=true;document.body.classList.remove('shop');cancelAnimationFrame(raf);}
 function loop(now){if(!active)return;const dt=Math.min(0.05,(now-last)/1000);last=now;tt+=dt;popT+=dt;
   for(const p of pops){const k=Math.max(0,Math.min(1,(popT-p.userData.d)/0.7));const e=k===1?1:1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);p.rotation.x=-Math.PI/2*(1-e);}
   clouds.forEach((c,i)=>c.position.x+=Math.sin(tt*0.3+i)*0.0015);
   if(cust&&custIn<1){custIn=Math.min(1,custIn+dt*2.2);const e=1+2.2*Math.pow(custIn-1,3)+1.2*Math.pow(custIn-1,2);cust.scale.setScalar(Math.max(0.01,e));}
-  for(const a of[corgi,cust]){if(!a)continue;const u=a.userData,b=u.body;b.scale.y=1+Math.sin(tt*2.4+u.phase)*0.025;b.position.y=0;
+  if(introOn){introT+=dt;const k=Math.max(0,Math.min(1,(introT-0.4)/1.3)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;backHinge.rotation.x=Math.PI/2*(1-e);
+    if(introT>0.4&&!introSnd){introSnd=1;sfx('open');}
+    if(introT>1.2&&q('shopTitle').hidden)q('shopTitle').hidden=false;
+    if(introT>2.4){const c=Math.min(1,(introT-2.4)*2.2),ce=1+2.2*Math.pow(c-1,3)+1.2*Math.pow(c-1,2);corgi.scale.setScalar(Math.max(0.01,1.15*ce));corgi.userData.wave=0.5;
+      if(introSnd===1){introSnd=2;sfx('pop');}}
+    if(introT>3.0&&q('intro').hidden&&introCb){q('intro').hidden=false;resize();}}
+  if(finOn){finT+=dt;finCrew.forEach((a,i)=>{const u=a.userData;u.inT+=dt*2.2;if(u.inT>0&&u.inT<=1.4){const k=Math.min(1,u.inT),e=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);a.scale.setScalar(Math.max(0.01,0.78*e));}
+      if(finT>1.2&&(finT*1.6+i*0.45)%2.4<dt*1.6)u.hop=2;if(finT>1.0)u.wave=0.5;});
+    finNext-=dt;if(finNext<=0&&finT<9){confetti();finNext=0.55;}}
+  for(const a of[corgi,cust,...finCrew]){if(!a||!a.visible)continue;if(!a)continue;const u=a.userData,b=u.body;b.scale.y=1+Math.sin(tt*2.4+u.phase)*0.025;b.position.y=0;
     if(u.hop>0){u.hop-=dt*1.6;b.position.y=Math.abs(Math.sin(u.hop*Math.PI))*0.45;}
     u.head.rotation.y=u.shake>0?Math.sin(u.shake*22)*0.35*u.shake:Math.sin(tt*0.8+u.phase)*0.12;if(u.shake>0)u.shake-=dt;
     const blink=(tt+u.phase)%3.6<0.12;b.traverse(o=>{if(o.name==='eye')o.scale.y=blink?0.008:0.06;});}
-  if(G&&inner){if(G.busy){G.mixer.update(dt);if(G.act.paused){G.busy=false;G.state=G.state===0?1:0;q('shopPlay').textContent=G.state?'折回盒子':'打開紙板';q('shopPlay').disabled=false;}}
+  if(G&&inner){if(G.busy){G.mixer.update(dt);if(G.act.paused){G.busy=false;G.state=G.state===0?1:0;q('shopPlay').textContent=G.state?'折回包裝盒':'打開紙板';q('shopPlay').disabled=false;}}
     if(!drag){yaw+=yawV;yawV*=0.92;}boxG.rotation.y=yaw;inner.rotation.x=pitch;}else boxG.rotation.y=0;
   if(cards&&cards[1]){if(flipT!==flipGoal){flipT+=Math.sign(flipGoal-flipT)*Math.min(Math.abs(flipGoal-flipT),dt*2.2);const e=flipT<.5?2*flipT*flipT:1-Math.pow(-2*flipT+2,2)/2;
       cards[1].rotation.y=cards[1].userData.ry+Math.PI*(1-e);cards[1].position.y=Math.sin(flipT*Math.PI)*0.25;
       if(flipT===flipGoal){q('shopPlay').disabled=false;q('shopPlay').textContent=netFace?'蓋回展開圖':'翻開展開圖';}}}
   for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.l-=dt;u.v.y-=5*dt;m.position.addScaledVector(u.v,dt);m.rotation.y+=u.s*dt;m.material.opacity=Math.max(0,Math.min(1,u.l*1.5));if(u.l<=0){scene.remove(m);m.material.dispose();parts.splice(i,1);}}
-  const asp=visAsp,half=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(5,1.75/(half*Math.max(0.3,asp)));
-  const t=new THREE.Vector3(0,1.05,0.95),dir=new THREE.Vector3(0,0.62,1).normalize();cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);
+  const asp=visAsp,half=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(5,(finOn?3.1:introOn?2.9:1.75)/(half*Math.max(0.3,asp)));
+  const wide=finOn||introOn,t=wide?new THREE.Vector3(0,1.15,0.3):new THREE.Vector3(0,1.05,0.95),dir=new THREE.Vector3(0,wide?0.42:0.62,1).normalize();cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);
   R.render(scene,cam);raf=requestAnimationFrame(loop);}
 window.SHOP={
   on:it=>!!(it&&it.type==='glb'&&run&&run.mode==='learn'&&run.group!=='V'&&typeof glOK!=='undefined'&&glOK),
   item,result,off,get active(){return active;},
   sfx:k=>{soundInit();sfx(k);},
+  finale,intro,
   meta:it=>{const o=ORDERS[it.id];return o?{who:o[2],product:o[1],svg:prodSVG(it.id)}:null;},
   stars:()=>run&&run.stars||0};
 })();
