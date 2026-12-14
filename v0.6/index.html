@@ -7219,7 +7219,7 @@ var qrcode = function() {
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-1.8.2';
+const TOOL_VERSION='spatial-1.8.3';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -7495,7 +7495,7 @@ const MODULES={
   ortho:{key:'ortho',version:'ortho-1',name:'三視圖積木',practice:PRACTICE_ITEM,learn:ITEMS,forms:TEST_FORMS,
     intro:'每一題會給你積木的前視圖、上視圖和右視圖。請從四個積木中，選出和三張圖都相符的那一個。積木底板的紅色邊是積木的前面。'},
   net:{key:'net',version:NET.version,name:'幾何展開圖',practice:NET.practice,learnPractice:NET.learnPractice,learn:NET.learn,forms:{F1:NET.F1,F2:NET.F2},
-    intro:'題目有立體形體的概念題、看展開圖的題目，也有表面積的題目。請仔細想一想，從四個選項中選出正確的一個。'}
+    intro:'請仔細想一想，從四個選項中選出正確的一個。'}
 };
 const FORM_NAME={F1:'甲卷',F2:'乙卷'};
 const PHASE_NAME={pre:'前測',learn:'學習活動',post:'後測'};
