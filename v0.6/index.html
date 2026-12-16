@@ -247,6 +247,24 @@ th{background:#EAF3FF;color:var(--ink)}
 @media (max-width:480px){.shoptop .sndt{display:none}.shoptop .snd{padding:6px 10px}.shoptop .chip{font-size:14px;padding:6px 10px}}
 .shoptop .chip{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 rgba(43,58,85,.18);display:flex;align-items:center;gap:6px;font:16px/1.4 Huninn,"Noto Sans TC",sans-serif;color:#2B3A55}
 body.shop{overflow:hidden}
+body.shop .thscript:not([hidden]){background:#fff;border:3px dashed #F1D08A;border-radius:16px;padding:8px 10px;margin:4px 0 6px}
+body.shop .thlab{margin:0 0 4px;font-size:15px;color:#6B7690}
+body.shop .throw{display:flex;gap:8px;justify-content:space-around;align-items:flex-end}
+.thsh{display:flex;flex-direction:column;align-items:center;gap:5px}.thsh svg{max-width:100%;height:auto;max-height:76px}
+.thsh span{font-size:14px;border-radius:999px;padding:2px 10px;color:#2B3A55}
+body.shop.theater #shopCtl:not([hidden]){justify-content:flex-end}
+body.shop.theater #shopReset{width:auto;padding:0 14px;font-size:17px}
+body.shop.theater .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.shop.theater .opt .optsvg{justify-content:center}
+body.shop.theater .opt .optsvg svg{max-height:86px;max-width:100%}
+@media (orientation:portrait){body.shop.theater .opt .optsvg svg{max-height:62px}body.shop.theater .opt{min-height:56px}.thsh svg{max-height:56px}}
+.thcards:not([hidden]){display:flex;gap:8px;margin:4px 0 6px}
+.thcard{flex:1;height:100px;position:relative;perspective:600px;border:0;background:transparent;padding:0;cursor:pointer;min-height:0;box-shadow:none}
+.thcard .tf{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;transition:transform .5s;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.thcard .tb{background:#2B6CFF;color:#fff;font-size:30px}.thcard .tb small{font-size:13px}
+.thcard .tr{background:#fff;transform:rotateY(180deg);padding:6px;box-shadow:inset 0 0 0 2px #E6ECF3}
+.thcard.flip .tb{transform:rotateY(180deg)}.thcard.flip .tr{transform:rotateY(360deg)}
+
 body.shop #task{position:fixed;left:8px;right:8px;bottom:8px;z-index:45;max-width:560px;margin:0 auto;max-height:66vh;overflow-y:auto;background:#fff;border-radius:26px;padding:12px 14px 10px;
   box-shadow:0 6px 0 rgba(43,58,85,.16),0 10px 30px rgba(43,58,85,.15);font-family:Huninn,"Noto Sans TC",sans-serif;color:#2B3A55}
 body.shop #task .taskhead,body.shop #task .blocks,body.shop #views,body.shop .stim3d,body.shop .glbpair,body.shop #rotTip{display:none!important}
@@ -633,8 +651,10 @@ body.shop .agreetip{font-size:14px;color:#6B7690}
     <p class="vrask">VR 同學說的答案是：</p>
   </div>
   <div id="vrSwap" class="vrswap" hidden><p class="vrswapt">換人囉！</p><p id="vrSwapMsg"></p><button id="vrSwapBtn" type="button">已經交換好了，開始第 6 張</button></div>
+  <div id="thScript" class="thscript" hidden></div>
   <p id="prompt"></p>
   <div id="shopCtl" class="shopctl" hidden><button id="shopPlay" type="button">打開紙板</button><button id="shopReset" type="button" aria-label="回到原本的角度" title="回到原本的角度">↺</button></div>
+  <div id="thCards" class="thcards" hidden></div>
   <p id="shopTip" class="shoptip" hidden>在上面的桌子用手指拖曳，可以把包裝盒轉一轉。</p>
   <div class="views" id="views"></div>
   <p id="rotTip" class="tip" hidden>按住積木拖曳可以轉動，按 ↺ 回到原本的角度。</p>
@@ -7219,7 +7239,7 @@ var qrcode = function() {
 <script>
 "use strict";
 /*LOGIC_START*/
-const TOOL_VERSION='spatial-1.8.3';
+const TOOL_VERSION='spatial-1.9.0';
 const MAX_ATTEMPTS=2;
 // 題庫：每個積木以方塊座標 [x 左→右, y 前→後（0 為最前排）, z 高度] 定義，最多 4×4×4。
 // 只要改這裡；誘答選項會自動產生並驗證：排除與正解三張視圖完全相同者，
@@ -7912,7 +7932,7 @@ function renderItem(it){
   let stim3d=null,optSpecs;
   if(type==='O'){
     views.hidden=false;
-    views.append(viewBox('前視圖',it.views.front),viewBox('上視圖',it.views.top),viewBox('右視圖',it.views.right));
+    {const vt=vr&&run.mode==='learn'?['正面的燈','上面的燈','右邊的燈']:['前視圖','上視圖','右視圖'];views.append(viewBox(vt[0],it.views.front),viewBox(vt[1],it.views.top),viewBox(vt[2],it.views.right));}
     optSpecs=it.options.map(o=>({kind:'cubes',cubes:o.cubes,plate:true}));
   }else if(type==='fold'){
     stim3d={kind:'cubes',cubes:boxCubes(it.dims),plate:false};
@@ -7972,7 +7992,8 @@ function showItem(resume){
   $('feedback').textContent='';$('feedback').className='';
   $('nextBtn').hidden=true;
   show('task');
-  if(isVR()&&run.partner&&run.stage==='formal'&&run.idx===5&&!run.swapped){
+  if(isVR()&&run.partner&&run.stage==='formal'&&run.idx===SWAP_AT()&&!run.swapped){
+    $('vrSwapBtn').textContent=`已經交換好了，開始第 ${SWAP_AT()+1} 張`;
     document.body.classList.add('vrmode');$('vrSwap').hidden=false;$('vrHead').hidden=true;
     $('vrSwapMsg').textContent=`請 ${seatName(run.participant)}把頭盔交給 ${seatName(run.partner)}。接下來 ${seatName(run.partner)}戴頭盔、${seatName(run.participant)}拿平板。`;
     saveRun();return;}
@@ -8000,11 +8021,14 @@ function paintOpts(){
 const pairOn=()=>!!(run&&run.mode==='learn'&&run.partner);
 // VR 組：學生戴頭盔在 EWOVA 看訂單圖卡與模型；平板由搭檔記錄 VR 同學說出的答案。第 5 張訂單後交換。
 const isVR=()=>!!(run&&run.mode==='learn'&&run.group==='V');
-const vrWearer=()=>run.partner&&run.stage==='formal'&&run.idx>=5?run.partner:run.participant;
+// 交換時機：正式題做完一半（展開圖 10 張→第 5 張後；三視圖 8 張→第 4 張後）
+const SWAP_AT=()=>Math.floor((run?seq().length:MOD().learn.length)/2);
+const CARDW=()=>((run?run.inst:config.instrument)==='ortho'?'劇本':'訂單');
+const vrWearer=()=>run.partner&&run.stage==='formal'&&run.idx>=SWAP_AT()?run.partner:run.participant;
 const vrHolder=()=>run.partner?(vrWearer()===run.participant?run.partner:run.participant):'';
 function vrRender(it){
-  const code='M'+String(run.stage==='practice'?0:run.idx+1).padStart(2,'0'),m=typeof SHOP!=='undefined'&&SHOP.meta?SHOP.meta(it):null;
-  $('vrCode').textContent=code;$('vrOrd').textContent=(run.stage==='practice'?'練習訂單':`第 ${run.idx+1} 張訂單`)+(m?`：${m.who}的${m.product}`:'');
+  const W=CARDW(),code=(W==='劇本'?'S':'M')+String(run.stage==='practice'?0:run.idx+1).padStart(2,'0'),m=typeof SHOP!=='undefined'&&SHOP.meta?SHOP.meta(it):null;
+  $('vrCode').textContent=code;$('vrOrd').textContent=(run.stage==='practice'?'練習'+W:`第 ${run.idx+1} 張${W}`)+(m?`：${m.who}的${m.product}`:'');
   $('vrProd').innerHTML=m?m.svg:'';$('vrProd').hidden=!m||!m.svg;
   $('vrRole').textContent=run.partner?`戴頭盔：${seatName(vrWearer())}　拿平板：${seatName(vrHolder())}`:`戴頭盔：${seatName(run.participant)}`;}
 const seatName=p=>{const m=String(p).match(/-(\d+)$/);return m?`${+m[1]} 號`:String(p);};
@@ -8071,8 +8095,8 @@ function openWelcome(){
   $('seat2L').hidden=$('seat2Tip').hidden=$('pid2L').hidden=test;$('seat2').value='';$('pid2').value='';
   const vr=!test&&config.group==='V';
   $('seat1T').textContent=vr?'先戴頭盔的同學座號':'你的座號';$('seat2T').textContent=vr?'先拿平板的同學座號':'一起做的同學座號';
-  $('seat2Tip').textContent=vr?'第 5 張訂單做完後，兩個人會交換。':'兩個人一起用這台裝置時才填；自己一個人做就空白。';
-  if(vr)$('wRule').textContent='VR 組：戴頭盔的同學在 EWOVA 看訂單圖卡、叫出模型觀察，說出答案；拿平板的同學負責點選。每題最多 2 次，兩個人都同意才能送出。第 5 張訂單做完後交換。';
+  $('seat2Tip').textContent=vr?`第 ${SWAP_AT()} 張${CARDW()}做完後，兩個人會交換。`:'兩個人一起用這台裝置時才填；自己一個人做就空白。';
+  if(vr)$('wRule').textContent=`VR 組：戴頭盔的同學在 EWOVA 看${CARDW()}圖卡、叫出模型觀察，說出答案；拿平板的同學負責點選。每題最多 2 次，兩個人都同意才能送出。第 ${SWAP_AT()} 張${CARDW()}做完後交換。`;
   const same=run&&run.inst===config.instrument&&run.mode===config.phase&&run.cls===config.cls&&(run.school||'')===(config.school||'');
   const unfinished=same&&run.stage==='formal';
   if(run&&!same){run=null;LS.del('sp.run');}
@@ -8253,7 +8277,9 @@ function ppSummary(){
       進步分數:(mean(r.map(x=>x._d))>0?'+':'')+f1(mean(r.map(x=>x._d))),_avg:true});}
   return out.concat(avg);
 }
-const LEARN_HEADS=['學生代號','搭檔','學校','班級','組別','狀態','提醒','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','看展開圖次數','改答案次數','離開畫面次數','開始時間','結束時間'];
+const HINT_HEAD=()=>MOD().key==='ortho'?'開燈看影子次數':'看展開圖次數';
+const
+LEARN_HEADS=['學生代號','搭檔','學校','班級','組別','狀態','提醒','總題數','第一次就答對','最後答對','最後仍答錯','答錯次數','總作答時間','每題平均秒數','旋轉次數','看展開圖次數','改答案次數','離開畫面次數','開始時間','結束時間'];
 function learnSummary(){
   const seen=new Set(),ev=[];
   for(const e of [...myEV(),...extraEvents]){const k=e.uid||[e.participant,e.session,e.event_index].join('|');if(seen.has(k))continue;seen.add(k);ev.push(e);}
@@ -8266,7 +8292,7 @@ function learnSummary(){
     out.push({學生代號:e0.participant,搭檔:e0.partner||'',學校:e0.school||'',班級:e0.class,組別:GROUP_NAME[e0.group]||e0.group,狀態:nexts.length>=n?'完成':`未完成（做了 ${nexts.length} 題）`,...dupNote(cnt,ckOf(e0),e0.participant,'learn'),總題數:n,
       第一次就答對:a.filter(e=>e.code==='CA'&&Number(e.attempt)===1).length,最後答對:fin,最後仍答錯:Math.max(0,nexts.length-fin),
       答錯次數:a.filter(e=>e.code==='WA').length,總作答時間:fmtMs(time),每題平均秒數:nexts.length?(time/nexts.length/1000).toFixed(1):'—',
-      旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',看展開圖次數:(e0.group==='A'||e0.group==='B')?a.filter(e=>e.code==='AN').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
+      旋轉次數:e0.group==='B'?a.filter(e=>e.code==='HS').length:'不適用',[HINT_HEAD()]:(e0.group==='A'||e0.group==='B')?a.filter(e=>e.code==='AN').length:'不適用',改答案次數:a.filter(e=>e.code==='CA'||e.code==='WA').reduce((x,e)=>x+(Number(e.changes)||0),0),
       離開畫面次數:nexts.reduce((x,e)=>x+(Number(e.away_count)||0),0),開始時間:fmtT(ts.length?Math.min(...ts):NaN),結束時間:fmtT(ts.length?Math.max(...ts):NaN),
       _k:ckOf(e0)+'|'+e0.participant+'|'+(ts.length?Math.min(...ts):0)});
   }
@@ -8282,9 +8308,9 @@ const SUM_GLOSS={
     '表格最下方的黃色列是各組平均，只計算前後測都完成的學生。','組別來自「測驗合併與分析」的班級組別設定。',DUP_TIP],
   learn:['第一次就答對：第一次作答就選對的題數。','最後答對：兩次機會內有答對的題數；最後仍答錯：兩次都答錯的題數。',
     '答錯次數：所有答錯的次數加總（同一題錯兩次算 2 次）。','總作答時間：每題從出現到按「下一題」的時間加總，已扣除切換到其他畫面的時間，包含看回饋的時間。',
-    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看展開圖次數：在幾何展開圖學習活動中，B 組按「打開紙板／折回包裝盒」、A 組按「翻開／蓋回展開圖」的次數。VR 組在 EWOVA 中操作，這裡不適用。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
+    '旋轉次數：拖曳轉動 3D 圖的次數，只有 B 組有這個功能。','看展開圖次數：在幾何展開圖學習活動中，B 組按「打開紙板／折回包裝盒」、A 組按「翻開／蓋回展開圖」的次數。三視圖學習活動（影子劇場）這一欄叫「開燈看影子次數」：B 組點舞台上的燈開／關、A 組翻開／蓋回影子照片卡的次數。VR 組在 EWOVA 中操作，這裡不適用。','改答案次數、離開畫面次數：意思和測驗成績表相同。',DUP_TIP]};
 function sumData(){const k=$('sumKind').value;
-  return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS,rows:learnSummary(),name:'學習活動表現'};}
+  return k==='test'?{heads:TEST_HEADS,rows:testSummary(),name:'測驗成績'}:k==='pp'?{heads:PP_HEADS,rows:ppSummary(),name:'前後測對照'}:{heads:LEARN_HEADS.map(h=>h==='看展開圖次數'?HINT_HEAD():h),rows:learnSummary(),name:'學習活動表現'};}
 function refreshSummary(){
   const{heads,rows,name}=sumData(),real=rows.filter(r=>!r._avg);
   const dupN=new Set(real.filter(r=>r._dup).map(r=>r.學校+'|'+r.班級+'|'+r.學生代號)).size;
@@ -8721,7 +8747,7 @@ function build(){
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,100);
   scene.add(new THREE.HemisphereLight(0xFFFFFF,0xB9D9A0,0.75));
   const sun=new THREE.DirectionalLight(0xFFFFFF,0.75);sun.position.set(3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-  Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.bias=-0.002;scene.add(sun);
+  Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.bias=-0.002;scene.add(sun);sunRef=sun;
   grad=new THREE.DataTexture(new Uint8Array([120,200,255]),3,1,THREE.LuminanceFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
   INK=new THREE.MeshBasicMaterial({color:0x2B3A55,side:THREE.BackSide});
   SPH=new THREE.SphereGeometry(1,28,20);CYL=new THREE.CylinderGeometry(1,1,1,24);CON=new THREE.ConeGeometry(1,1,20);
@@ -8860,16 +8886,18 @@ function soundInit(){const m=q('sndBgm'),s=q('sndSfx');if(!m||m.dataset.ok)retur
 let finOn=false,finCrew=[],finT=0,finNext=0;
 function finale(st,flat){
   const fin=q('fin');if(!fin)return;finOn=!flat;
-  const items=(typeof MODULES!=='undefined'&&MODULES.net&&MODULES.net.learn)?MODULES.net.learn:[];
-  q('finProds').innerHTML=items.map((it,i)=>`<div class="fp" style="animation-delay:${0.6+i*0.08}s">${prodSVG(it.id)}</div>`).join('');
+  const orth=run&&run.inst==='ortho',items=(typeof MODULES!=='undefined'&&MODULES[orth?'ortho':'net']&&MODULES[orth?'ortho':'net'].learn)?MODULES[orth?'ortho':'net'].learn:[];
+  q('finProds').innerHTML=items.map((it,i)=>`<div class="fp" style="animation-delay:${0.6+i*0.08}s">${orth?thIso((it.options[it.answer-1]||it.options[0]).cubes,TH_COL[i%4]):prodSVG(it.id)}</div>`).join('');
   q('finStarsRow').hidden=!st;q('finStars').textContent='0';
   fin.hidden=false;fin.classList.toggle('flat',!!flat);
   if(st){let n=0;const iv=setInterval(()=>{n=Math.min(st,n+Math.max(1,Math.round(st/24)));q('finStars').textContent=n;if(n>=st)clearInterval(iv);},45);}
+  {const tx=q('fin').querySelector('.finl'),msg=[...q('fin').querySelectorAll('*')].find(e=>!e.children.length&&/森林的客人|影子戲/.test(e.textContent));
+   if(tx)tx.textContent=orth?'你排練好的道具':'你完成的訂單';if(msg)msg.textContent=orth?'影子戲都排練好了，謝謝你，小小道具師！':'森林的客人都收到包裝盒了，謝謝你，小小工坊師傅！';}
   sfx('win');
   q('finOk').onclick=()=>{fin.hidden=true;finOn=false;finCrew.forEach(a=>scene&&scene.remove(a));finCrew=[];if(table)table.visible=true;if(corgi)corgi.visible=true;off();};
   if(flat||!ready)return;
   // 3D：客人和柯基師傅排成一排，輪流跳起來揮手，彩色紙花一直噴
-  q('task').hidden=true;table.visible=false;corgi.visible=false;if(cust){scene.remove(cust);cust=null;custKind='';}
+  q('task').hidden=true;table.visible=false;corgi.visible=false;if(th){th.g.visible=false;thOn=false;}if(cust){scene.remove(cust);cust=null;custKind='';}
   const kinds=['bear','chicken','rabbit','corgi','mouse','squirrel','monkey','boar'];
   finCrew=kinds.map((k,i)=>{const a=animal(k),x=-2.45+i*0.7;a.position.set(x,0.05,0.75+Math.abs(x)*-0.12);a.rotation.y=-x*0.12;a.scale.setScalar(0.01);a.userData.inT=-i*0.12;scene.add(a);return a;});
   finT=0;finNext=0.4;resize();setTimeout(resize,700);}
@@ -8880,10 +8908,18 @@ function confetti(){const cols=[0xEF5A4C,0xFFCB3D,0x2B6CFF,0x3DAA5C,0xFF8FA3,0xB
 // ---- 開場引導：在第一題出現之前播放，不影響任何作答時間 ----
 let introOn=false,introT=0,introSnd=0,introCb=null,introI=0,introS=[];
 function introSteps(r,flat){const pair=!!r.partner;
+  if(r.inst==='ortho'&&flat)return['歡迎來到幾何小工坊的影子劇場！我是柯基導演。每一張劇本上畫了三個影子：正面的燈、上面的燈、右邊的燈照出來的樣子。',
+    '戴頭盔的同學：在 EWOVA 看劇本圖卡，叫出卡片上寫的模型。舞台上有 ①～④ 四個積木道具，紅色邊是正面。走到正面、上面、右邊看一看，哪一個做得出劇本上的三個影子？',
+    '拿平板的同學：按下 VR 同學說的道具號碼。兩個人都同意才能送出，回饋要唸給戴頭盔的同學聽。',
+    (pair?`第 ${SWAP_AT()} 張劇本做完後，兩個人要交換。`:'')+'每張劇本有 2 次機會。先來排練一張練習劇本吧！'];
+  if(r.inst==='ortho'&&!flat){const s=['歡迎來到幾何小工坊的影子劇場！我是柯基導演。','動物們要演影子戲。每一張劇本上都畫了三個影子：正面的燈、上面的燈、右邊的燈照出來的樣子。請從四個積木道具中，找出能做出這三個影子的那一個。',
+    r.group==='B'?'選一個道具，它就會放到舞台上。點舞台上的燈，就能真的照出影子；也可以拖曳轉動道具，按 ↺ 轉回正面再比一比。':'選一個道具，它就會放到舞台上。點舞台上的燈，就能翻開這個道具的影子照片。'];
+    if(pair)s.push('你們兩個人要一起討論，選好道具後，兩個人都按「我同意」才能送出喔！');
+    s.push('每張劇本有 2 次機會，答對就能得到星星。先來排練一張練習劇本吧！');return s;}
   if(flat)return['歡迎來到幾何小工坊！我是柯基師傅。今天要幫森林裡的動物客人做包裝盒。',
     '戴頭盔的同學：在 EWOVA 看訂單圖卡，叫出卡片上寫的模型，轉一轉、打開看看，再說出你的答案。',
     '拿平板的同學：按下 VR 同學說的答案。兩個人都同意才能送出，回饋要唸給戴頭盔的同學聽。',
-    (pair?'第 5 張訂單做完後，兩個人要交換。':'')+'每張訂單有 2 次機會。先來做一張練習訂單吧！'];
+    (pair?`第 ${SWAP_AT()} 張訂單做完後，兩個人要交換。`:'')+'每張訂單有 2 次機會。先來做一張練習訂單吧！'];
   const s=['歡迎來到幾何小工坊！我是柯基師傅。','森林裡的動物客人會來訂做各種形狀的包裝盒。請你看清楚桌上的形狀，幫客人選出正確答案。',
     r.group==='B'?'桌上的包裝盒可以用手指拖曳，轉一轉看看；按「打開紙板」，就能看它攤開成展開圖，再按一次會折回去。'
                :'桌上會放兩張圖卡：一張是立體圖；另一張是展開圖，一開始是蓋著的，按「翻開展開圖」就看得到。'];
@@ -8953,6 +8989,7 @@ function picCard(tex,label,x,ry){const g=new THREE.Group();g.position.set(x,0,0.
 let flipT=0,flipGoal=0,netFace=0;
 function item(it){
   if(!ready)build();
+  if(isO(it)){document.body.classList.add('theater');return thItem(it);}document.body.classList.remove('theater');thLeave();
   const o=ORDERS[it.id]||['bear','包裝盒','客人'],tok=++itemTok;
   q('shopFace').src=face(o[0]);q('shopWho').textContent=o[2];
   q('shopProd').innerHTML=prodSVG(it.id);q('shopProd').setAttribute('aria-label','訂單：'+o[1]);q('shopProd').hidden=!PROD[it.id];
@@ -8977,10 +9014,10 @@ function result(ok,done){if(!active||!run)return;
   if(done){const st=ok?(run.attempt<=1?3:2):1;run.stars=(run.stars||0)+st;saveRun();updChips();}}
 function burst(){const p=new THREE.Vector3(1.3,1.7,1.1);for(let i=0;i<18;i++){const m=new THREE.Mesh(starGeo,new THREE.MeshBasicMaterial({color:i%3?0xFFCB3D:0xFFFFFF,transparent:true}));m.position.copy(p);
   const a=Math.random()*Math.PI*2;m.userData={v:new THREE.Vector3(Math.cos(a)*(0.6+Math.random()),2.4+Math.random()*1.6,Math.sin(a)*0.6),s:(Math.random()-.5)*10,l:1.4};scene.add(m);parts.push(m);}}
-function updChips(){if(!run)return;q('shopProg').textContent=run.stage==='practice'?'練習訂單':`第 ${run.idx+1} / ${seq().length} 張訂單`;q('shopStars').textContent=run.stars||0;}
+function updChips(){if(!run)return;const w=run.inst==='ortho'?'劇本':'訂單';q('shopProg').textContent=run.stage==='practice'?'練習'+w:`第 ${run.idx+1} / ${seq().length} 張${w}`;q('shopStars').textContent=run.stars||0;}
 function on(){if(active)return;active=true;q('shop').hidden=false;document.body.classList.add('shop');soundInit();if(AC)bgmStart();resize();last=performance.now();raf=requestAnimationFrame(loop);}
-function off(){if(finOn||introOn)return;bgmStop();if(!active)return;active=false;q('shop').hidden=true;document.body.classList.remove('shop');cancelAnimationFrame(raf);}
-function loop(now){if(!active)return;const dt=Math.min(0.05,(now-last)/1000);last=now;tt+=dt;popT+=dt;
+function off(){if(finOn||introOn)return;thLeave();document.body.classList.remove('theater');bgmStop();if(!active)return;active=false;q('shop').hidden=true;document.body.classList.remove('shop');cancelAnimationFrame(raf);}
+function loop(now){if(!active)return;const dt=Math.min(0.05,(now-last)/1000);last=now;tt+=dt;popT+=dt;if(thOn)thTick(dt);
   for(const p of pops){const k=Math.max(0,Math.min(1,(popT-p.userData.d)/0.7));const e=k===1?1:1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);p.rotation.x=-Math.PI/2*(1-e);}
   clouds.forEach((c,i)=>c.position.x+=Math.sin(tt*0.3+i)*0.0015);
   if(cust&&custIn<1){custIn=Math.min(1,custIn+dt*2.2);const e=1+2.2*Math.pow(custIn-1,3)+1.2*Math.pow(custIn-1,2);cust.scale.setScalar(Math.max(0.01,e));}
@@ -9003,16 +9040,140 @@ function loop(now){if(!active)return;const dt=Math.min(0.05,(now-last)/1000);las
       cards[1].rotation.y=cards[1].userData.ry+Math.PI*(1-e);cards[1].position.y=Math.sin(flipT*Math.PI)*0.25;
       if(flipT===flipGoal){q('shopPlay').disabled=false;q('shopPlay').textContent=netFace?'蓋回展開圖':'翻開展開圖';}}}
   for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.l-=dt;u.v.y-=5*dt;m.position.addScaledVector(u.v,dt);m.rotation.y+=u.s*dt;m.material.opacity=Math.max(0,Math.min(1,u.l*1.5));if(u.l<=0){scene.remove(m);m.material.dispose();parts.splice(i,1);}}
-  const asp=visAsp,half=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(5,(finOn?3.1:introOn?2.9:1.75)/(half*Math.max(0.3,asp)));
-  const wide=finOn||introOn,t=wide?new THREE.Vector3(0,1.15,0.3):new THREE.Vector3(0,1.05,0.95),dir=new THREE.Vector3(0,wide?0.42:0.62,1).normalize();cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);
+  const asp=visAsp,half=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(5,(finOn?3.1:introOn?2.9:thOn?(asp<1?3.0:2.85):1.75)/(half*Math.max(0.3,asp)));
+  const wide=finOn||introOn,t=wide?new THREE.Vector3(0,1.15,0.3):thOn?new THREE.Vector3(0.0,0.95,0.65):new THREE.Vector3(0,1.05,0.95),dir=thOn&&!wide?new THREE.Vector3(0.42,0.5,1).normalize():new THREE.Vector3(0,wide?0.42:0.62,1).normalize();cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);
   R.render(scene,cam);raf=requestAnimationFrame(loop);}
+// ---- 影子劇場（三視圖學習活動）：同一本立體書，桌子換成小舞台 ----
+// 題目、選項、送出、回饋與紀錄仍由原本的作答流程處理；這裡只負責外觀與「打燈看影子」。
+// B 組：點舞台上的燈，真的照出影子（前→後面布幕、上→地板、右→左邊布幕），道具可拖曳旋轉。
+// A 組：點燈會翻開右側對應的「影子照片卡」（靜態圖），道具不能轉。
+// 兩組每次開關燈／翻開蓋回都記成 AN，hint_level 為 front_on、top_off 等。
+const ACT={P01:['corgi','柯基導演'],Q01:['bear','小熊'],Q02:['chicken','母雞'],Q03:['rabbit','兔子'],Q04:['mouse','老鼠'],
+  Q05:['squirrel','松鼠'],Q06:['monkey','猴子'],Q07:['boar','山豬'],Q08:['rabbit','兔子']};
+const isO=it=>!!(it&&typeof itemType==='function'&&itemType(it)==='O');
+const TH_LAMP={front:{pos:[0.3,1.2,2.9],dir:[0,0,1],col:0xFFCB3D,css:'#FFE08A',name:'正面'},top:{pos:[0.3,3.25,0.1],dir:[0,1,0],col:0x7FD2FF,css:'#BFE6FF',name:'上面'},
+  right:{pos:[3.1,1.2,0.1],dir:[1,0,0],col:0xFF9EB5,css:'#FFD0DC',name:'右邊'}};
+const TH_S=0.62,TH_U=0.46,TH_STAND=0.8,TH_POS=[-0.18,0.05,0.5];
+let th=null,thOn=false,thProp=null,thPMat=null,thSel=-1,thCur=null,thHint=false,sunRef=null;
+function thBuild(){
+  const g=new THREE.Group();g.position.set(...TH_POS);g.scale.setScalar(TH_S);scene.add(g);
+  const P=(geo,col)=>{const m=new THREE.Mesh(geo,T(col));hull(m,0.012);return m;};
+  const floor=P(new THREE.BoxGeometry(6.4,0.25,4.2),0xE9C48E);floor.position.set(0,-0.125+0.25,0);g.add(floor);
+  const base=new THREE.Group();base.position.y=0.25;g.add(base);
+  const cloth=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6),new THREE.MeshBasicMaterial({color:0xFFFBF0}));cloth.rotation.x=-Math.PI/2;cloth.position.set(0.3,0.006,0.1);base.add(cloth);
+  const shMat=()=>new THREE.ShadowMaterial({color:0x2B3A55,opacity:0});
+  const floorSh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6),shMat());floorSh.rotation.x=-Math.PI/2;floorSh.position.set(0.3,0.012,0.1);floorSh.receiveShadow=true;base.add(floorSh);
+  const screen=(w,h)=>{const s=new THREE.Group();s.add(P(new THREE.BoxGeometry(w+0.24,h+0.24,0.12),0x8A5A3C));
+    const c=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xFFFBF0}));c.position.z=0.065;s.add(c);
+    const sh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),shMat());sh.position.z=0.07;sh.receiveShadow=true;s.add(sh);s.userData.sh=sh;return s;};
+  const back=screen(3.2,2.4);back.position.set(0.3,1.25,-1.95);base.add(back);
+  const left=screen(2.6,2.4);left.rotation.y=Math.PI/2;left.position.set(-2.05,1.25,0.1);base.add(left);
+  for(const s of[-1,1]){const c=P(new THREE.BoxGeometry(0.5,3.6,0.3),0xE5483A);c.position.set(s*3.35,1.7,-1.6);base.add(c);}
+  const bar=P(new THREE.BoxGeometry(7.2,0.5,0.4),0xE5483A);bar.position.set(0,3.4,-1.6);base.add(bar);
+  // 玻璃展示台：道具架高，上面的燈照下來時地板上的影子才看得到
+  const stand=new THREE.Group();stand.position.set(0.3,0,0.1);base.add(stand);
+  const gl=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,0.05,48),new THREE.MeshBasicMaterial({color:0xBFE6FF,transparent:true,opacity:0.35,depthWrite:false}));gl.position.y=TH_STAND-0.03;stand.add(gl);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.0,0.025,8,64),new THREE.MeshBasicMaterial({color:0x2B3A55}));rim.rotation.x=Math.PI/2;rim.position.y=TH_STAND;stand.add(rim);
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5,leg=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,TH_STAND,10),new THREE.MeshBasicMaterial({color:0x2B3A55}));leg.position.set(Math.cos(a)*0.92,TH_STAND/2,Math.sin(a)*0.92);stand.add(leg);}
+  const mk=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.04,0.07),new THREE.MeshBasicMaterial({color:0xEF5A4C}));mk.position.set(0,TH_STAND+0.01,0.98);stand.add(mk);
+  const prop=new THREE.Group();prop.position.set(0.3,TH_STAND,0.1);base.add(prop);
+  const lamps={},hits=[];
+  for(const k in TH_LAMP){const L=TH_LAMP[k],o={k};const lg=new THREE.Group();lg.position.set(...L.pos);
+    const body=P(new THREE.CylinderGeometry(0.16,0.22,0.36,20),0x2B3A55);body.rotation.x=Math.PI/2;lg.add(body);
+    o.glass=new THREE.Mesh(new THREE.CircleGeometry(0.2,24),new THREE.MeshBasicMaterial({color:0x9AA6B8}));o.glass.position.z=-0.19;o.glass.rotation.y=Math.PI;lg.add(o.glass);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,8),new THREE.MeshBasicMaterial({visible:false}));hit.userData.k=k;lg.add(hit);hits.push(hit);
+    lg.scale.setScalar(1.25);base.add(lg);lg.lookAt(base.localToWorld(new THREE.Vector3(0.3,0.7,0.1)));
+    const beam=new THREE.Mesh(new THREE.ConeGeometry(1.1,1,32,1,true),new THREE.MeshBasicMaterial({color:L.col,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+    const a=new THREE.Vector3(...L.pos),b=new THREE.Vector3(0.3,0.6+TH_STAND*0.5,0.1),d=b.clone().sub(a);beam.scale.set(1,d.length(),1);beam.position.copy(a.clone().addScaledVector(d,0.5));
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.clone().normalize());base.add(beam);o.beam=beam;
+    const cv=document.createElement('canvas');cv.width=256;cv.height=96;const x=cv.getContext('2d');
+    x.fillStyle='rgba(43,58,85,.18)';x.beginPath();x.roundRect(8,14,240,74,37);x.fill();x.fillStyle='#'+L.col.toString(16).padStart(6,'0');x.beginPath();x.roundRect(8,8,240,74,37);x.fill();
+    x.strokeStyle='#2B3A55';x.lineWidth=5;x.stroke();x.fillStyle='#2B3A55';x.font='38px Huninn, "Noto Sans TC", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(L.name,128,46);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(1.45,0.55,1);
+    sp.position.set(L.pos[0]+(k==='top'?1.05:0),L.pos[1]+(k==='top'?0.05:0.62),L.pos[2]);sp.renderOrder=10;sp.userData.k=k;base.add(sp);hits.push(sp);o.label=sp;o.ly=sp.position.y;
+    const dl=new THREE.DirectionalLight(0xFFFFFF,0);dl.castShadow=true;dl.visible=false;const sc=dl.shadow.camera;sc.left=-1.25;sc.right=1.25;sc.top=1.25;sc.bottom=-1.25;sc.near=0.2;sc.far=8;
+    dl.shadow.mapSize.set(1024,1024);dl.shadow.bias=-0.002;scene.add(dl);scene.add(dl.target);o.dl=dl;o.L=L;o.on=0;o.target=0;o.card=false;lamps[k]=o;}
+  const recv={front:back.userData.sh,top:floorSh,right:left.userData.sh};
+  th={g,base,prop,lamps,hits,recv};g.visible=false;
+  // 點舞台上的燈（拖曳轉動道具的手勢不會觸發）
+  const ray=new THREE.Raycaster();let dn=null;const cv=q('shopCv');
+  cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY};},true);
+  cv.addEventListener('click',e=>{if(!thOn||!active||(dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8))return;const k=thLampAt(e,ray);if(k)thLamp(k);});
+  cv.addEventListener('pointermove',e=>{if(!thOn||drag)return;cv.style.cursor=thLampAt(e,ray)?'pointer':'';});}
+function thLampAt(e,ray){const r=q('shopCv').getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+  const h=ray.intersectObjects(th.hits,false)[0];return h?h.object.userData.k:null;}
+function thAimLights(){th.g.updateMatrixWorld(true);const c=th.base.localToWorld(new THREE.Vector3(0.3,TH_STAND+0.5,0.1));
+  for(const k in th.lamps){const o=th.lamps[k],d=o.L.dir;o.dl.position.set(c.x+d[0]*4,c.y+d[1]*4,c.z+d[2]*4);o.dl.target.position.copy(c);o.dl.target.updateMatrixWorld();}}
+function thIso(c,col){const n=c.map(p=>p.slice()),s=15,pt=(x,y,z)=>[(x-y)*s*0.87,(x+y)*s*0.5-z*s];let o='';
+  const list=n.slice().sort((a,b)=>(-a[1]+a[0]+a[2])-(-b[1]+b[0]+b[2]));const f=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  for(const[x,y0,z]of list){const y=-y0,A=pt(x,y,z+1),B=pt(x+1,y,z+1),C=pt(x+1,y+1,z+1),D=pt(x,y+1,z+1),E=pt(x+1,y,z),F=pt(x+1,y+1,z),G=pt(x,y+1,z);
+    o+=`<polygon points="${f([A,B,C,D])}" fill="${col[0]}"/><polygon points="${f([B,E,F,C])}" fill="${col[2]}"/><polygon points="${f([D,C,F,G])}" fill="${col[1]}"/>`;}
+  const xs=[],ys=[];for(const[x,y0,z]of n)for(const dx of[0,1])for(const dy of[0,1])for(const dz of[0,1]){const p=pt(x+dx,-y0+dy,z+dz);xs.push(p[0]);ys.push(p[1]);}
+  const x0=Math.min(...xs)-4,y0=Math.min(...ys)-4,w=Math.max(...xs)-x0+4,h=Math.max(...ys)-y0+4;
+  return `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="積木道具"><g stroke="#2B3A55" stroke-width="2" stroke-linejoin="round">${o}</g></svg>`;}
+const TH_COL=[['#FFF0B8','#FFD45E','#E9A91A'],['#D8F0FF','#8FD0FF','#4BA6E8'],['#FFE0E8','#FFAFC4','#E97C99'],['#E2F6D0','#B4E58E','#7CC95A']];
+const TH_HEX=[0xFFD45E,0x8FD0FF,0xFFAFC4,0xB4E58E];
+function thGrid(cells,label,css){const W=Math.max(...cells.map(p=>p[0]))+1,H=Math.max(...cells.map(p=>p[1]))+1,s=22;
+  return `<div class="thsh"><svg viewBox="0 0 ${W*s+4} ${H*s+4}" width="${W*s+4}" height="${H*s+4}" role="img" aria-label="${label}的影子">${cells.map(([a,b])=>`<rect x="${2+a*s}" y="${2+(H-1-b)*s}" width="${s-2}" height="${s-2}" rx="3" fill="#2B3A55"/>`).join('')}</svg><span style="background:${css}">${label}的燈</span></div>`;}
+function thViews(c){const pr=(a,b)=>{const s=[...new Set(c.map(p=>p[a]+','+p[b]))].map(t=>t.split(',').map(Number));const ma=Math.min(...s.map(p=>p[0])),mb=Math.min(...s.map(p=>p[1]));return s.map(p=>[p[0]-ma,p[1]-mb]);};
+  return{front:pr(0,2),top:pr(0,1),right:pr(1,2)};}
+function thItem(it){
+  if(!th)thBuild();thOn=true;thCur=it;thSel=-1;th.g.visible=true;table.visible=false;clearBox();
+  if(sunRef)sunRef.castShadow=false;
+  corgi.position.set(-1.75,0.05,2.05);corgi.rotation.y=0.45;corgi.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+  const a=ACT[it.id]||['bear','小熊'];
+  q('shopFace').src=face(a[0]);q('shopWho').textContent=a[1];q('shopProd').hidden=true;
+  q('shopLine').textContent=it.id==='P01'?'這是練習劇本！劇本上畫了三個影子，請找出能做出這三個影子的積木道具。':'我演的這場戲需要劇本上的三個影子，請幫我找出對的積木道具！';
+  q('prompt').textContent='哪一個積木道具能做出劇本上的三個影子？';
+  const v=it.views;q('thScript').innerHTML=`<p class="thlab">導演的劇本</p><div class="throw">${thGrid(v.front,'正面',TH_LAMP.front.css)}${thGrid(v.top,'上面',TH_LAMP.top.css)}${thGrid(v.right,'右邊',TH_LAMP.right.css)}</div>`;
+  q('thScript').hidden=false;
+  const B=rotOK();q('shopCtl').hidden=!B;q('shopPlay').hidden=true;q('shopReset').hidden=!B;
+  q('shopTip').hidden=false;q('shopTip').textContent=B?'選一個道具放上舞台，點舞台上的燈看影子。拖曳可轉動道具，按 ↺ 轉回正面。':'選一個道具放上舞台，點舞台上的燈翻開影子照片。';
+  q('thCards').hidden=true;q('thCards').innerHTML='';
+  for(const k in th.lamps){const o=th.lamps[k];o.target=0;o.card=false;}
+  thProp&&th.prop.remove(thProp);thProp=null;thHint=false;yaw=0.5;pitch=0;yawV=0;
+  const newCust=custKind!==a[0]&&a[0]!=='corgi';if(a[0]==='corgi'){if(cust){scene.remove(cust);cust=null;custKind='';}}else{setCustomer(a[0]);cust.position.set(1.85,0.05,2.0);cust.rotation.y=-0.6;cust.traverse(o=>{if(o.isMesh)o.castShadow=false;});}
+  corgi.visible=true;soundInit();if(newCust)setTimeout(()=>sfx('pop'),150);
+  updChips();on();thAimLights();
+  Promise.resolve().then(()=>thFillOpts(it));}
+function thFillOpts(it){if(!thOn||thCur!==it)return;
+  document.querySelectorAll('#opts .opt').forEach((c,k)=>{const o=it.options[k];if(!o)return;const b=c.querySelector('.optsvg');if(!b)return;
+    b.hidden=false;b.classList.remove('txt');b.innerHTML=thIso(o.cubes,TH_COL[k%4]);});}
+function thPlace(k){if(!thOn||!thCur||k==null||k===thSel)return;thSel=k;const o=thCur.options[k];if(!o)return;
+  if(thProp)th.prop.remove(thProp);const n=o.cubes,mx=[0,1,2].map(i=>Math.max(...n.map(p=>p[i]))+1);
+  thPMat=new THREE.MeshToonMaterial({color:TH_HEX[k%4],gradientMap:grad,transparent:true,opacity:1});const box=new THREE.BoxGeometry(TH_U*0.98,TH_U*0.98,TH_U*0.98);
+  const g=new THREE.Group();for(const p of n){const m=new THREE.Mesh(box,thPMat);m.castShadow=true;m.position.set((p[0]-(mx[0]-1)/2)*TH_U,(p[2]+0.5)*TH_U,-(p[1]-(mx[1]-1)/2)*TH_U);hull(m,0.02);g.add(m);}
+  g.scale.setScalar(0.01);g.userData.pop=0;thProp=g;th.prop.add(g);yaw=0.5;yawV=0;sfx('pop');
+  if(!rotOK())thCards();}
+function thCards(){if(!thCur||thSel<0)return;const v=thViews(thCur.options[thSel].cubes);
+  q('thCards').innerHTML=['front','top','right'].map(k=>`<button type="button" class="thcard${th.lamps[k].card?' flip':''}" data-k="${k}"><span class="tf tb">?<small>${TH_LAMP[k].name}的燈</small></span><span class="tf tr">${thGrid(v[k],TH_LAMP[k].name,TH_LAMP[k].css)}</span></button>`).join('');
+  q('thCards').hidden=false;q('thCards').querySelectorAll('.thcard').forEach(b=>b.onclick=()=>thLamp(b.dataset.k));}
+function thLamp(k){if(!run||!thOn)return;if(thSel<0){q('shopTip').textContent='要先選一個道具放上舞台喔！';sfx('bad');return;}
+  const o=th.lamps[k];let on;
+  if(rotOK()){o.target=o.target?0:1;on=!!o.target;}else{o.card=!o.card;on=o.card;const b=q('thCards').querySelector(`[data-k=${k}]`);if(b)b.classList.toggle('flip',on);}
+  thHint=true;sfx(on?'open':'close');run.plays=(run.plays||0)+1;log('AN',{hint_level:k+(on?'_on':'_off'),rotations:run.plays});if(!isFormal())saveRun();}
+function thTick(dt){if(!th)return;
+  if(thProp){const u=thProp.userData;u.pop=Math.min(1,u.pop+dt*3.2);thProp.scale.setScalar(0.01+0.99*(1-Math.pow(1-u.pop,3)));thProp.rotation.y=rotOK()?yaw-0.5:0;}
+  const B=rotOK();
+  for(const k in th.lamps){const o=th.lamps[k];if(!B)o.target=0;o.on+=(o.target-o.on)*0.15;o.beam.material.opacity=0.11*o.on;o.dl.visible=o.on>0.02;th.recv[k].material.opacity=0.82*o.on;
+    const act=B?o.target:o.card;o.glass.material.color.setHex(act?o.L.col:0x9AA6B8);
+    o.label.position.y=o.ly+(thSel>=0&&!thHint?Math.abs(Math.sin(tt*3.3+(k==='top'?1:k==='right'?2:0)))*0.12:0);
+    o.label.material.opacity=thSel<0?0.55:1;o.label.scale.set(act?1.6:1.45,act?0.6:0.55,1);}
+  if(thPMat){thPMat.opacity=1-0.55*th.lamps.top.on;thPMat.depthWrite=thPMat.opacity>0.9;}}
+function thLeave(){if(!thOn)return;thOn=false;thCur=null;if(th)th.g.visible=false;if(table)table.visible=true;if(sunRef)sunRef.castShadow=true;
+  if(th)for(const k in th.lamps){const o=th.lamps[k];o.target=0;o.on=0;o.dl.visible=false;}
+  corgi.position.set(-1.45,0.05,1.0);corgi.rotation.y=0.5;q('thScript').hidden=true;q('thCards').hidden=true;q('shopPlay').hidden=false;}
+// 選項被選到時，把那個道具放上舞台（作答流程本身不受影響）
+document.addEventListener('click',e=>{if(!thOn||!e.target.closest('#opts'))return;setTimeout(()=>{if(run&&run.sel!=null)thPlace(run.sel);},0);});
+
 window.SHOP={
-  on:it=>!!(it&&it.type==='glb'&&run&&run.mode==='learn'&&run.group!=='V'&&typeof glOK!=='undefined'&&glOK),
+  on:it=>!!(it&&(it.type==='glb'||isO(it))&&run&&run.mode==='learn'&&run.group!=='V'&&typeof glOK!=='undefined'&&glOK),
   item,result,off,get active(){return active;},
   sfx:k=>{soundInit();sfx(k);},
   finale,intro,
-  meta:it=>{const o=ORDERS[it.id];return o?{who:o[2],product:o[1],svg:prodSVG(it.id)}:null;},
-  stars:()=>run&&run.stars||0};
+  meta:it=>{if(isO(it)){const a=ACT[it.id];return a?{who:a[1],product:'影子戲',svg:''}:null;}const o=ORDERS[it.id];return o?{who:o[2],product:o[1],svg:prodSVG(it.id)}:null;},
+  stars:()=>run&&run.stars||0,
+  thLamp:k=>thLamp(k),thState:()=>th?{on:thOn,sel:thSel,lamps:Object.fromEntries(Object.entries(th.lamps).map(([k,o])=>[k,{t:o.target,c:o.card}]))}:null};
 })();
 
 </script>
